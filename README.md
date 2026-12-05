@@ -1,18 +1,54 @@
-# AttendGeo
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg" />
+  <img src="assets/header-dark.svg" alt="AttendGeo" width="100%" />
+</picture>
 
-Aplikasi web presensi berbasis **Google Apps Script**, **Google Sheets**, dan **Google Drive** dengan pengecekan jarak GPS (Haversine), verifikasi foto kamera langsung dari browser, dan panel persetujuan supervisor.
+<p align="center">
+  <a href="#preview">Preview</a> &nbsp;·&nbsp;
+  <a href="#alur-presensi--persetujuan">Arsitektur</a> &nbsp;·&nbsp;
+  <a href="#konfigurasi-script-properties">Konfigurasi</a> &nbsp;·&nbsp;
+  <a href="#cara-deploy">Deploy</a>
+</p>
 
-UI aplikasi menggunakan Bahasa Indonesia untuk pemakaian harian tim lapangan.
+Aplikasi web presensi berbasis **Google Apps Script**, **Google Sheets**, dan **Google Drive** dengan pengecekan jarak GPS (Haversine), verifikasi foto kamera langsung dari browser, dan panel persetujuan supervisor. Antarmuka web menggunakan Bahasa Indonesia untuk pemakaian harian tim lapangan.
 
-![AttendGeo](assets/preview.png)
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Geofencing GPS (Haversine)</strong><br />
+      Menghitung jarak dari koordinat kantor (<code>OFFICE_LAT</code>, <code>OFFICE_LON</code>) untuk mengelompokkan otomatis ke <strong>WFO</strong> (<code>&lt;= MAX_RADIUS_METER</code>) atau <strong>WFH</strong> lengkap dengan tautan Google Maps.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Foto Kamera Live</strong><br />
+      Mengambil snapshot langsung dari kamera browser, dikompresi via HTML5 <code>&lt;canvas&gt;</code>, lalu disimpan sebagai JPEG di Google Drive.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Validasi Admin di Server</strong><br />
+      <code>ADMIN_TOKENS</code> &amp; <code>SUPER_ADMIN_TOKENS</code> kosong secara default (fail-closed) dan diverifikasi ulang di backend pada <code>accLembur</code>, <code>ubahTipeLokasi</code>, <code>simpanDispensasi</code>, dan <code>updateDataLama</code>.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Jam Kerja, Lembur &amp; Ekspor</strong><br />
+      Aturan durasi Senin–Kamis vs Jumat, penanda lembur WFO (<code>&gt; 60 menit</code>), pengajuan koreksi/batal checkout, serta ekspor riwayat ke PDF (<code>jsPDF</code>) &amp; CSV.
+    </td>
+  </tr>
+</table>
 
-## Fitur Utama
+## Preview
 
-- **Geofencing GPS (Haversine):** menghitung jarak check-in/out dari koordinat kantor (`OFFICE_LAT`, `OFFICE_LON`) untuk mengelompokkan otomatis ke **WFO** (`<= MAX_RADIUS_METER`) atau **WFH**, lengkap dengan tautan koordinat Google Maps.
-- **Foto kamera live:** mengambil snapshot langsung dari kamera browser, dikompresi via HTML5 `<canvas>`, lalu disimpan sebagai JPEG di Google Drive.
-- **Aturan jam kerja, lembur & koreksi:** menghitung durasi kerja harian (Senin–Kamis vs Jumat), menandai lembur WFO (`> 60 menit`) untuk persetujuan supervisor, serta menangani pengajuan koreksi dan batal checkout.
-- **Kontrol akses admin di server:** `ADMIN_TOKENS` dan `SUPER_ADMIN_TOKENS` bernilai kosong (`[]`) secara default. Endpoint perubahan data (`accLembur`, `ubahTipeLokasi`, `simpanDispensasi`, `hapusDispensasi`, `updateDataLama`) memverifikasi token ulang di sisi server.
-- **Ekspor laporan:** unduh riwayat presensi ke PDF (`jsPDF`) maupun CSV.
+<p align="center">
+  <img src="assets/preview.png" alt="AttendGeo Admin History Preview" width="100%" />
+</p>
+
+## Alur Presensi & Persetujuan
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/flow-light.svg" />
+  <img src="assets/flow-dark.svg" alt="AttendGeo Check-in and Approval Flow" width="100%" />
+</picture>
 
 ## Konfigurasi (`Script Properties`)
 
@@ -29,11 +65,12 @@ Simpan key berikut di **Project Settings → Script Properties** pada Google App
 | `ADMIN_NAME` / `SUPER_ADMIN_NAME` | Tidak | `Supervisor Admin` | Nama yang dicatat pada log persetujuan |
 | `PHOTO_FOLDER_NAME` | Tidak | `Attendance_Photos` | Nama folder Drive untuk menyimpan foto presensi |
 
-## Struktur & Data Contoh
+<details>
+<summary><strong>Struktur File &amp; Data Contoh (Dummy)</strong></summary>
 
 ```text
 attendgeo/
-├── assets/preview.png
+├── assets/
 ├── sample-data/
 │   ├── Data_User.csv           # Contoh daftar token user (data dummy)
 │   └── Presensi_Sample.csv     # Contoh 14 kolom log presensi (data dummy)
@@ -43,11 +80,13 @@ attendgeo/
 └── appsscript.json
 ```
 
+</details>
+
 ## Cara Deploy
 
 **Lewat Apps Script Editor:**
 1. Buat Google Spreadsheet kosong dan catat Spreadsheet ID-nya.
-2. Buka [script.google.com](https://script.google.com/), buat project baru, lalu salin isi `src/Kode.gs`, `src/Index.html`, dan `appsscript.json`.
+2. Buka [script.google.com](https://script.google.com/), buat project baru, lalu salin `src/Kode.gs`, `src/Index.html`, dan `appsscript.json`.
 3. Isi key di **Project Settings → Script Properties**, jalankan satu fungsi sekali untuk menyetujui izin Google Workspace.
 4. Klik **Deploy → New deployment → Web app** (*Execute as: Me*).
 
@@ -59,6 +98,8 @@ clasp create --type webapp --title "AttendGeo" --rootDir src
 clasp push && clasp deploy
 ```
 
-## License
+---
 
-[MIT](LICENSE)
+<p align="center">
+  <sub><a href="LICENSE">MIT License</a> · <a href="https://github.com/MeksWo">github.com/MeksWo</a></sub>
+</p>
