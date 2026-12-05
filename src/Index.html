@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AttendGeo • Sistem Presensi GPS &amp; Swafoto</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- jsPDF & AutoTable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap');
+    
+    :root {
+      --brand-primary: #4f46e5;
+      --brand-sky: #0ea5e9;
+      --brand-accent: #10b981;
+      --brand-navy: #0f172a;
+    }
+
+    body { 
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.06) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+      min-height: 100vh;
+    }
+
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    input, select, textarea { font-size: 16px !important; }
+
+    /* Custom Scrollbar */
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Corporate Touch & Transitions */
+    .btn-press {
+      transition: all 0.15s ease-in-out;
+    }
+    .btn-press:active {
+      transform: scale(0.98);
+    }
+
+    .card-corporate {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-corporate:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+    }
+  </style>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#0f172a',
+              primary: '#4f46e5',
+              hover: '#4338ca',
+              sky: '#0ea5e9',
+              accent: '#10b981',
+              amber: '#f59e0b',
+              red: '#e11d48'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 antialiased selection:bg-[#4f46e5] selection:text-white">
+
+  <!-- ==================== HEADER PORTAL ATTENDGEO ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="h-1.5 w-full bg-gradient-to-r from-[#4f46e5] via-[#0ea5e9] to-[#10b981]"></div>
+    
+    <div class="max-w-4xl mx-auto px-4 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <svg class="h-10 sm:h-11 w-10 sm:w-11 shrink-0" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AttendGeo Logo">
+          <defs>
+            <linearGradient id="agGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4f46e5"/>
+              <stop offset="100%" stop-color="#0ea5e9"/>
+            </linearGradient>
+          </defs>
+          <rect width="44" height="44" rx="12" fill="url(#agGrad)"/>
+          <path d="M22 10.5C17.03 10.5 13 14.48 13 19.38C13 25.95 22 33.5 22 33.5C22 33.5 31 25.95 31 19.38C31 14.48 26.97 10.5 22 10.5Z" stroke="#ffffff" stroke-width="2.2" fill="rgba(255,255,255,0.16)"/>
+          <path d="M18.8 19.2L21.1 21.5L25.6 17" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="border-l-2 border-slate-200 pl-3 min-w-0">
+          <p class="text-[10px] sm:text-[11px] font-extrabold text-[#4f46e5] tracking-wider uppercase leading-none">GEOFENCED WORKFORCE PORTAL</p>
+          <h1 class="text-xs sm:text-sm font-black text-slate-900 tracking-tight leading-tight mt-0.5 truncate">
+            ATTENDGEO E-PRESENSI
+          </h1>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium leading-none truncate">
+            GPS Geofencing &amp; Live Camera Verification
+          </p>
+        </div>
+      </div>
+
+      <!-- Sisi Kanan: Status Sistem -->
+      <div class="shrink-0 flex items-center gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-slate-50 border border-slate-200 text-slate-600">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="text-[10px] sm:text-xs font-bold text-slate-700">Online</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <main class="max-w-4xl w-full mx-auto p-3 sm:p-6 flex-1 flex flex-col justify-center">
+
+    <!-- 1. VIEW LOGIN -->
+    <div id="login-section" class="max-w-md w-full mx-auto my-auto bg-white p-5 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+      
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 bg-sky-50 border border-sky-100 text-[#4f46e5] rounded-xl mx-auto flex items-center justify-center mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+          </svg>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Masuk Presensi</h2>
+        <p class="text-xs text-slate-500 mt-1">Portal Presensi Kehadiran Digital Tim &amp; Karyawan</p>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">
+            ID Pengguna / Token Akses
+          </label>
+          <input type="text" id="token" 
+                 onkeydown="if(event.key === 'Enter') { event.preventDefault(); checkToken(); }"
+                 class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:border-[#4f46e5] focus:bg-white focus:ring-2 focus:ring-[#4f46e5]/20 font-bold text-center placeholder:text-slate-400 placeholder:font-normal transition text-base" 
+                 placeholder="Masukkan ID Pengguna atau Token" required autofocus>
+        </div>
+
+        <button onclick="checkToken()" id="btn-login" 
+                class="btn-press w-full bg-[#4f46e5] hover:bg-[#4338ca] text-white font-extrabold py-3.5 px-4 rounded-xl transition shadow-sm min-h-[48px] flex items-center justify-center gap-2">
+          <span>Masuk Sistem</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+          </svg>
+        </button>
+
+        <p class="text-[11px] text-center text-slate-400 pt-1">
+          Gunakan ID Anggota Tim atau Token resmi Supervisor.
+        </p>
+      </div>
+    </div>
+
+    <!-- 2. VIEW DASHBOARD -->
+    <div id="dashboard-section" class="hidden space-y-3.5 sm:space-y-4 max-w-lg w-full mx-auto my-auto">
+      
+      <!-- Kartu Profil & Jam Real-Time -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-[#4f46e5]"></div>
+        
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div id="user-avatar" class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#4f46e5] to-[#003d66] text-white font-extrabold text-base flex items-center justify-center shadow-xs shrink-0">
+              U
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Selamat Bertugas,</p>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 leading-tight mt-0.5 truncate" id="dash-name-display"></h3>
+              <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center text-[10px] sm:text-[11px] font-bold px-2 py-0.5 bg-sky-50 text-[#4f46e5] rounded-md border border-sky-200" id="dash-role-badge">
+                  Anggota Tim
+                </span>
+                <span class="text-[10px] text-slate-400 font-medium">Divisi Operasional</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar Waktu Server Real-Time -->
+        <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Waktu Server (WIB)</span>
+          </span>
+          <span id="live-clock" class="font-mono font-bold text-slate-800 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">--:--:-- WIB</span>
+        </div>
+      </div>
+
+      <!-- Area Tombol Aksi -->
+      <div class="space-y-3">
+        <!-- Segmented Tab Kehadiran (Hadir, Sakit, Izin) -->
+        <div id="tipe-kehadiran-selector" class="hidden bg-slate-200/90 p-1 rounded-xl flex gap-1 border border-slate-300">
+          <button type="button" onclick="setTipeKehadiran('Hadir')" id="btn-tab-hadir" class="btn-press flex-1 py-2 px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1 bg-white text-slate-900 shadow-xs border border-slate-200">
+            <span>Hadir</span>
+          </button>
+          <button type="button" onclick="setTipeKehadiran('Sakit')" id="btn-tab-sakit" class="btn-press flex-1 py-2 px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
+            <span>Sakit</span>
+          </button>
+          <button type="button" onclick="setTipeKehadiran('Izin')" id="btn-tab-izin" class="btn-press flex-1 py-2 px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
+            <span>Izin</span>
+          </button>
+        </div>
+
+        <!-- Input Kamera Native (Terkunci ke user) -->
+        <input type="file" id="strict-camera" accept="image/*" capture="user" class="hidden" onchange="handleCameraCapture(event)">
+
+        <!-- Input Kamera Native untuk Sakit & Izin (Wajib kamera langsung) -->
+        <input type="file" id="izin-camera" accept="image/*" capture="user" class="hidden" onchange="handleIzinCameraCapture(event)">
+
+        <!-- Tombol Aksi Utama (Masuk / Pulang / Selesai) -->
+        <button id="btn-absen-main" class="btn-press w-full text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base min-h-[52px]"></button>
+
+        <!-- Petunjuk Keterangan Tipe Kehadiran -->
+        <p id="tipe-kehadiran-hint" class="hidden text-xs text-center text-slate-500 font-medium py-1 px-2 bg-slate-50 rounded-lg border border-slate-200"></p>
+
+        <!-- Kotak Aksi Batal Check-out (Kepencet Check-out) -->
+        <div id="batal-checkout-box" class="hidden space-y-2"></div>
+
+        <!-- Tombol Riwayat -->
+        <button onclick="openHistoryView()" class="btn-press w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 px-4 rounded-xl transition shadow-xs flex items-center justify-center gap-2 text-xs sm:text-sm min-h-[46px]">
+          <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+          </svg>
+          <span>Riwayat Kehadiran Tim</span>
+        </button>
+
+        <!-- PANEL KHUSUS SUPERVISOR / ADMIN -->
+        <div id="admin-action-box" class="hidden space-y-2 pt-2.5 border-t border-slate-200">
+          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider px-1">Menu Khusus Supervisor</p>
+
+          <button onclick="openDispensasiView()" class="btn-press w-full bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold py-3 px-4 rounded-xl transition shadow-xs flex items-center justify-center gap-2 text-xs sm:text-sm min-h-[44px]">
+            <svg class="w-4 h-4 text-sky-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <span>Atur Jadwal Khusus & Dispensasi</span>
+          </button>
+
+          <!-- Tombol Pengajuan Koreksi Jam -->
+          <button onclick="openDaftarKoreksiView()" id="btn-review-koreksi" class="btn-press w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-xs flex items-center justify-center gap-2 text-xs sm:text-sm min-h-[44px]">
+            <svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+            <span>Daftar Pengajuan Koreksi Jam</span>
+            <span id="badge-koreksi-count" class="hidden ml-1 px-2 py-0.5 text-xs bg-red-500 text-white font-black rounded-full animate-pulse">0</span>
+          </button>
+
+          <!-- KHUSUS SUPER ADMIN: Tombol Sinkronisasi Data Spreadsheet -->
+          <button onclick="triggerUpdateDataLama()" id="btn-update-sheets" class="btn-press hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-xs flex items-center justify-center gap-2 text-xs sm:text-sm min-h-[44px]">
+            <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span>Sinkronkan Data Spreadsheet</span>
+          </button>
+        </div>
+
+        <!-- Tombol Ganti Akun -->
+        <button onclick="logout()" class="btn-press w-full bg-white hover:bg-slate-50 text-slate-600 border border-slate-300 font-bold py-3 px-4 rounded-xl transition text-xs min-h-[44px] flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+          </svg>
+          <span>Ganti Akun (Keluar)</span>
+        </button>
+      </div>
+
+      <!-- Status Loading -->
+      <div id="loading-text" class="hidden text-[#4f46e5] font-bold mt-2.5 text-xs text-center flex items-center justify-center gap-2 p-3 bg-sky-50 rounded-xl border border-sky-100">
+        <svg class="animate-spin h-4 w-4 text-[#4f46e5]" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span>Menyimpan data presensi ke server...</span>
+      </div>
+    </div>
+
+    <!-- 3. VIEW RIWAYAT KEHADIRAN -->
+    <div id="history-section" class="hidden space-y-3.5 sm:space-y-4">
+      
+      <!-- Top Bar Riwayat -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">Riwayat Kehadiran Tim</h2>
+          <p class="text-xs text-slate-500">AttendGeo • Rekap presensi masuk, pulang, dan status lembur</p>
+        </div>
+        <span id="history-badge" class="text-xs bg-[#4f46e5] text-white px-3 py-1 rounded-lg font-bold self-start sm:self-auto shadow-2xs">
+          0 Data
+        </span>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold shadow-2xs">
+        <div>
+          <label class="block text-slate-600 mb-1">Filter Waktu:</label>
+          <select id="filter-time" onchange="handleTimeFilterChange()" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:border-[#4f46e5] outline-none cursor-pointer">
+            <option value="today" selected>Hari Ini</option>
+            <option value="week">Minggu Ini</option>
+            <option value="month">Bulan Ini</option>
+            <option value="specific-date">Pilih Tanggal Spesifik</option>
+            <option value="specific-month">Pilih Bulan Spesifik</option>
+            <option value="all">Semua Waktu</option>
+          </select>
+          <div id="extra-date-box" class="mt-2 hidden">
+            <input type="date" id="input-specific-date" onchange="fetchHistoryFromServer()" class="hidden w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:border-[#4f46e5]">
+            <input type="month" id="input-specific-month" onchange="fetchHistoryFromServer()" class="hidden w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:border-[#4f46e5]">
+          </div>
+        </div>
+
+        <div id="admin-filter-box" class="hidden">
+          <label class="block text-slate-600 mb-1">Pilih Anggota Tim:</label>
+          <select id="filter-account" onchange="fetchHistoryFromServer()" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:border-[#4f46e5] outline-none cursor-pointer"></select>
+        </div>
+      </div>
+
+      <!-- Container Riwayat Kehadiran (Kartu Modern) -->
+      <div id="history-container" class="custom-scrollbar max-h-[600px] overflow-y-auto space-y-3 p-0.5"></div>
+
+      <!-- Load More Button -->
+      <button id="btn-load-more" onclick="loadMoreData()" class="btn-press hidden w-full bg-white border border-slate-300 text-slate-700 font-bold py-3 px-4 rounded-xl hover:bg-slate-50 transition text-xs shadow-2xs min-h-[44px]">
+        Tampilkan Lebih Banyak Data
+      </button>
+
+      <!-- Bar Aksi Export & Kembali -->
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <button onclick="exportPDF()" class="btn-press flex-1 bg-red-700 hover:bg-red-800 text-white font-bold py-3 px-4 rounded-xl transition text-xs shadow-xs min-h-[44px] flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+          </svg>
+          <span>Unduh Laporan PDF</span>
+        </button>
+        <button onclick="exportCSV()" class="btn-press flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 px-4 rounded-xl transition text-xs shadow-xs min-h-[44px] flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          <span>Unduh Rekap CSV</span>
+        </button>
+        <button onclick="backToDashboard()" class="btn-press flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-4 rounded-xl transition text-xs min-h-[44px]">
+          Kembali ke Menu
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. VIEW DISPENSASI & JADWAL KHUSUS (SUPERVISOR) -->
+    <div id="dispensasi-section" class="hidden space-y-3.5 sm:space-y-4">
+      <div class="pb-2 border-b border-slate-200">
+        <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">Jadwal Khusus & Dispensasi Tim</h2>
+        <p class="text-xs text-slate-500">Toleransi batas jam masuk atau penugasan dinas luar kantor</p>
+      </div>
+
+      <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-3 text-xs shadow-2xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-bold mb-1">Tanggal Berlaku:</label>
+            <input type="date" id="disp-tgl" class="w-full p-2.5 border border-slate-300 rounded-lg bg-slate-50">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-bold mb-1">Pilih Anggota Tim:</label>
+            <select id="disp-token" class="w-full p-2.5 border border-slate-300 rounded-lg bg-slate-50"></select>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-bold mb-1">Batas Jam Masuk Khusus:</label>
+            <input type="time" id="disp-jam" value="09:00" class="w-full p-2.5 border border-slate-300 rounded-lg bg-slate-50 font-mono font-bold">
+            <span class="text-[10px] text-slate-400">Presensi sebelum jam ini tetap tercatat tepat waktu.</span>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-bold mb-1">Keterangan:</label>
+            <input type="text" id="disp-ket" onkeydown="if(event.key === 'Enter') { event.preventDefault(); simpanDispensasiForm(); }" placeholder="Contoh: Kegiatan Lapangan / Dinas Luar" class="w-full p-2.5 border border-slate-300 rounded-lg bg-slate-50">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 p-3 bg-amber-50 rounded-lg border border-amber-200">
+          <input type="checkbox" id="disp-paksa-wfo" class="w-4 h-4 text-[#4f46e5] rounded">
+          <label for="disp-paksa-wfo" class="text-xs font-bold text-amber-900 cursor-pointer">
+            Paksa Status WFO (Abaikan batas jarak GPS, otomatis dihitung WFO).
+          </label>
+        </div>
+
+        <button onclick="simpanDispensasiForm()" id="btn-save-disp" class="btn-press w-full bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold py-3 px-4 rounded-xl transition min-h-[44px]">
+          Simpan Jadwal Khusus
+        </button>
+      </div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-2xs">
+        <table class="w-full text-left text-xs text-slate-700">
+          <thead class="bg-slate-50 uppercase text-[10px] text-slate-600 border-b font-extrabold">
+            <tr>
+              <th class="p-3">Tanggal</th>
+              <th class="p-3">Nama</th>
+              <th class="p-3">Batas Jam</th>
+              <th class="p-3">Paksa WFO</th>
+              <th class="p-3">Keterangan</th>
+              <th class="p-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="dispensasi-table-body" class="divide-y divide-slate-100">
+            <tr><td colspan="6" class="p-4 text-center text-slate-400">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button onclick="backToDashboard()" class="btn-press w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-4 rounded-xl transition text-xs min-h-[44px]">
+        Kembali ke Dashboard
+      </button>
+    </div>
+
+    <!-- 4b. VIEW DAFTAR PENGAJUAN KOREKSI JAM (SUPERVISOR) -->
+    <div id="koreksi-section" class="hidden space-y-3.5 sm:space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">Daftar Pengajuan Koreksi Jam Presensi</h2>
+          <p class="text-xs text-slate-500">Tinjau, sesuaikan jam bila perlu, lalu setujui atau tolak pengajuan anggota tim</p>
+        </div>
+        <span id="koreksi-badge-count" class="text-xs bg-amber-600 text-white px-3 py-1 rounded-lg font-bold self-start sm:self-auto shadow-2xs">
+          0 Pengajuan
+        </span>
+      </div>
+
+      <div id="koreksi-container" class="space-y-3">
+        <!-- Render cards of pending koreksi -->
+      </div>
+
+      <button onclick="backToDashboard()" class="btn-press w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-4 rounded-xl transition text-xs min-h-[44px]">
+        Kembali ke Dashboard
+      </button>
+    </div>
+
+    <!-- 5. HASIL PRESENSI (SUCCESS RECEIPT) -->
+    <div id="success-section" class="hidden max-w-sm mx-auto my-auto bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 text-center space-y-3.5 shadow-md">
+      <div class="relative inline-block mx-auto">
+        <img id="res-foto" src="" alt="Foto Presensi" class="w-28 h-36 object-cover rounded-xl border border-slate-200 shadow-xs">
+        <div class="absolute -bottom-2 -right-2 bg-emerald-500 text-white rounded-full p-1.5 shadow-xs border-2 border-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+          </svg>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-lg sm:text-xl font-black text-slate-900" id="res-title">Presensi Berhasil</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Tercatat pada basis data kehadiran AttendGeo</p>
+      </div>
+
+      <div class="text-left text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+        <div class="flex justify-between items-center"><span class="text-slate-500 font-medium">Nama:</span><span class="font-bold text-slate-900" id="res-nama"></span></div>
+        <div class="flex justify-between items-center"><span class="text-slate-500 font-medium">ID Akun:</span><span class="font-mono text-slate-800 font-bold" id="res-nim"></span></div>
+        <div class="flex justify-between items-center"><span class="text-slate-500 font-medium">Waktu:</span><span class="font-bold text-slate-800" id="res-waktu"></span></div>
+        <div class="flex justify-between items-center" id="row-lokasi"><span class="text-slate-500 font-medium">Lokasi:</span><span id="res-lokasi-box"></span></div>
+        <div class="flex justify-between items-center" id="row-status-masuk"><span class="text-slate-500 font-medium">Status:</span><span class="font-bold text-emerald-600" id="res-status"></span></div>
+        <div class="flex justify-between items-center hidden" id="row-durasi"><span class="text-slate-500 font-medium">Total Durasi:</span><span class="font-bold text-blue-600" id="res-durasi"></span></div>
+      </div>
+
+      <button onclick="backToDashboardFromSuccess()" class="btn-press w-full bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold py-3 rounded-xl transition text-xs min-h-[44px]">
+        Selesai
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ==================== FOOTER RESMI ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-3.5 px-4 mt-auto">
+    <div class="max-w-xl mx-auto flex flex-col items-center justify-center text-center">
+      <div class="flex items-center justify-center gap-2 mb-2 text-xs text-slate-500 font-medium">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>AttendGeo • Geofenced Attendance System</span>
+      </div>
+      <div class="w-full border-t border-slate-200 pt-2">
+        <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-0.5">CREATED BY :</p>
+        <p class="text-xs font-bold text-slate-800 tracking-wide">
+          Open-Source Portfolio Project by <span class="text-[#4f46e5] font-black">Apmaus</span>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <canvas id="canvas" class="hidden"></canvas>
+
+  <script>
+    const Toast = Swal.mixin({ 
+      toast: true, 
+      position: 'top', 
+      showConfirmButton: false, 
+      timer: 2200, 
+      timerProgressBar: true 
+    });
+
+    let canvas = document.getElementById('canvas');
+    let userToken = '';
+    let userRealName = '';
+    let isAdminGlobal = false;
+    let isSuperAdminGlobal = false;
+    let finalImageData = ''; 
+    let currentFilteredData = []; 
+    let renderedCount = 0;
+    const RENDER_LIMIT = 25; 
+    let currentLat = null;
+    let currentLon = null;
+    let currentAttendanceType = 'masuk';
+    let selectedPresenceType = 'Hadir';
+    let currentIzinKeterangan = '';
+
+    // Jam Real-Time
+    setInterval(function() {
+      const clockEl = document.getElementById('live-clock');
+      if (clockEl) {
+        const now = new Date();
+        clockEl.innerText = now.toLocaleTimeString('id-ID', { hour12: false }) + ' WIB';
+      }
+    }, 1000);
+
+    window.onload = function() {
+      let savedToken = localStorage.getItem('ePresensi_Token');
+      let savedName = localStorage.getItem('ePresensi_Name');
+      let savedIsAdmin = localStorage.getItem('ePresensi_IsAdmin') === 'true';
+      let savedIsSuperAdmin = localStorage.getItem('ePresensi_IsSuperAdmin') === 'true';
+
+      if (savedToken && savedName) {
+        userToken = savedToken;
+        userRealName = savedName;
+        isAdminGlobal = savedIsAdmin;
+        isSuperAdminGlobal = savedIsSuperAdmin;
+        setProfileUI();
+        hideAll();
+        document.getElementById('dashboard-section').classList.remove('hidden');
+        updateDashboardButton();
+      }
+    }
+
+    function setProfileUI() {
+      let cleanName = userRealName.replace(/\s*\(Supervisor \/ Admin\)/gi, '').replace(/\s*\(Admin\)/gi, '').trim();
+      document.getElementById('dash-name-display').innerText = cleanName;
+      document.getElementById('dash-role-badge').innerText = isUserAdmin() ? 'Supervisor / Admin' : 'Anggota Tim';
+      
+      const avatarEl = document.getElementById('user-avatar');
+      if (avatarEl && userRealName) {
+        const initials = cleanName.split(' ').filter(Boolean).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+        avatarEl.innerText = initials || 'AG';
+      }
+    }
+
+    function hideAll() {
+      ['login-section', 'dashboard-section', 'history-section', 'dispensasi-section', 'koreksi-section', 'success-section'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function isUserAdmin() {
+      return isAdminGlobal === true;
+    }
+
+    function setTipeKehadiran(tipe) {
+      selectedPresenceType = tipe;
+      const tabHadir = document.getElementById('btn-tab-hadir');
+      const tabSakit = document.getElementById('btn-tab-sakit');
+      const tabIzin = document.getElementById('btn-tab-izin');
+      const absenBtn = document.getElementById('btn-absen-main');
+      const hintEl = document.getElementById('tipe-kehadiran-hint');
+
+      if (!tabHadir || !tabSakit || !tabIzin || !absenBtn) return;
+
+      const inactiveClass = "btn-press flex-1 py-2 px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1 text-slate-600 hover:text-slate-900 border border-transparent";
+      tabHadir.className = inactiveClass;
+      tabSakit.className = inactiveClass;
+      tabIzin.className = inactiveClass;
+
+      if (tipe === 'Sakit') {
+        tabSakit.className = "btn-press flex-1 py-2 px-2 text-xs font-extrabold rounded-lg transition flex items-center justify-center gap-1 bg-amber-500 text-white shadow-xs border border-amber-600";
+        absenBtn.innerHTML = '<span>Kirim Presensi Sakit</span>';
+        absenBtn.className = "btn-press w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base min-h-[52px]";
+        if (hintEl) {
+          hintEl.classList.remove('hidden');
+          hintEl.innerText = 'Bebas presensi kapan saja tanpa batas jam. Wajib foto langsung dari kamera.';
+        }
+      } else if (tipe === 'Izin') {
+        tabIzin.className = "btn-press flex-1 py-2 px-2 text-xs font-extrabold rounded-lg transition flex items-center justify-center gap-1 bg-sky-600 text-white shadow-xs border border-sky-700";
+        absenBtn.innerHTML = '<span>Kirim Presensi Izin</span>';
+        absenBtn.className = "btn-press w-full bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base min-h-[52px]";
+        if (hintEl) {
+          hintEl.classList.remove('hidden');
+          hintEl.innerText = 'Bebas presensi kapan saja tanpa batas jam. Wajib foto langsung dari kamera.';
+        }
+      } else {
+        // Default Hadir
+        tabHadir.className = "btn-press flex-1 py-2 px-2 text-xs font-extrabold rounded-lg transition flex items-center justify-center gap-1 bg-white text-slate-900 shadow-xs border border-slate-200";
+        absenBtn.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          <span>Ambil Foto & Presensi Masuk</span>
+        `;
+        absenBtn.className = "btn-press w-full bg-[#4f46e5] hover:bg-[#4338ca] text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base min-h-[52px]";
+        if (hintEl) {
+          hintEl.classList.add('hidden');
+          hintEl.innerText = '';
+        }
+      }
+      absenBtn.onclick = startAttendance;
+    }
+
+    function updateDashboardButton() {
+      const absenBtn = document.getElementById('btn-absen-main');
+      const adminBox = document.getElementById('admin-action-box');
+      const btnSync = document.getElementById('btn-update-sheets');
+      const typeSelector = document.getElementById('tipe-kehadiran-selector');
+      const hintEl = document.getElementById('tipe-kehadiran-hint');
+
+      if (isUserAdmin()) {
+        absenBtn.classList.add('hidden');
+        if (typeSelector) typeSelector.classList.add('hidden');
+        if (hintEl) hintEl.classList.add('hidden');
+        adminBox.classList.remove('hidden');
+        
+        // Tombol Sinkronisasi Data Spreadsheet tampil khusus untuk Super Admin
+        if (isSuperAdminGlobal) {
+          btnSync.classList.remove('hidden');
+        } else {
+          btnSync.classList.add('hidden');
+        }
+        checkPendingKoreksiCount();
+        return;
+      } else {
+        adminBox.classList.add('hidden');
+      }
+
+      absenBtn.disabled = true;
+      absenBtn.className = "w-full bg-slate-200 text-slate-400 font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm cursor-not-allowed min-h-[52px]";
+      absenBtn.innerText = 'Memeriksa Status Presensi...';
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          absenBtn.disabled = false;
+          absenBtn.className = "btn-press w-full text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base min-h-[52px]";
+          
+          const bBox = document.getElementById('batal-checkout-box');
+          if (bBox) {
+            bBox.classList.add('hidden');
+            bBox.innerHTML = '';
+          }
+
+          if (response.status === 'belum_masuk') {
+            currentAttendanceType = 'masuk';
+            absenBtn.classList.remove('hidden');
+            if (typeSelector) typeSelector.classList.remove('hidden');
+            setTipeKehadiran(selectedPresenceType || 'Hadir');
+          } else if (response.status === 'sudah_masuk') {
+            currentAttendanceType = 'pulang';
+            if (typeSelector) typeSelector.classList.add('hidden');
+            if (hintEl) {
+              hintEl.classList.remove('hidden');
+              let isWfh = response.lokasi === 'WFH';
+              let badgeLokasi = isWfh
+                ? '<span class="inline-flex items-center gap-1 font-bold text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-md shadow-2xs">WFH (Lanjut di Rumah)</span>'
+                : '<span class="inline-flex items-center gap-1 font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-md shadow-2xs">WFO (Kantor)</span>';
+              hintEl.innerHTML = `Kehadiran Aktif: ${badgeLokasi}`;
+            }
+            absenBtn.classList.remove('hidden');
+            absenBtn.innerHTML = `
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+              </svg>
+              <span>Presensi Pulang (Check-out)</span>
+            `;
+            absenBtn.className = "btn-press w-full bg-[#d90429] hover:bg-red-800 text-white font-extrabold py-3.5 sm:py-4 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2 text-sm sm:text-base min-h-[52px]";
+            absenBtn.onclick = startAttendance; 
+          } else if (response.status === 'sudah_pulang') {
+            currentAttendanceType = 'selesai';
+            if (typeSelector) typeSelector.classList.add('hidden');
+            if (hintEl) hintEl.classList.add('hidden');
+            absenBtn.classList.remove('hidden');
+            let txtJamPulang = response.waktuPulang ? ` (Pukul ${response.waktuPulang})` : '';
+            if (response.isSakitIzin) {
+              txtJamPulang = ` (${response.statusIzin})`;
+            }
+            absenBtn.innerHTML = `<span>Presensi Hari Ini Selesai${txtJamPulang}</span>`;
+            absenBtn.className = "w-full bg-slate-200 text-slate-600 font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm cursor-not-allowed border border-slate-300 min-h-[52px]";
+            absenBtn.onclick = null;
+            absenBtn.disabled = true;
+
+            if (bBox) {
+              bBox.classList.remove('hidden');
+              if (response.isSakitIzin) {
+                if (response.canSelfCancel) {
+                  bBox.innerHTML = `
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs space-y-2 shadow-2xs">
+                      <p class="text-amber-900 font-medium leading-relaxed">
+                        <b>Salah memilih status ${response.statusIzin}?</b> Waktu masih dalam toleransi jam masuk (sebelum <b>${response.batasJam}</b>). Anda dapat membatalkan status ini secara mandiri.
+                      </p>
+                      <button onclick="handleBatalCheckoutMandiri()" class="btn-press w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-3 rounded-lg transition shadow-xs flex items-center justify-center gap-1.5">
+                        <span>Batalkan ${response.statusIzin} (Presensi Ulang)</span>
+                      </button>
+                    </div>
+                  `;
+                } else {
+                  if (response.isPendingBatal) {
+                    bBox.innerHTML = `
+                      <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs font-semibold text-center flex items-center justify-center gap-2 shadow-2xs">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        <span>Permohonan pembatalan ${response.statusIzin} sedang ditinjau Supervisor / Admin.</span>
+                      </div>
+                    `;
+                  } else {
+                    bBox.innerHTML = `
+                      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-2 shadow-2xs">
+                        <p class="text-slate-600 font-medium leading-relaxed">
+                          Ingin membatalkan status ${response.statusIzin} dan masuk bekerja? Ajukan permohonan pembatalan kepada Supervisor / Admin.
+                        </p>
+                        <button onclick="handleAjukanBatalCheckout()" class="btn-press w-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold py-2.5 px-3 rounded-lg transition shadow-xs flex items-center justify-center gap-1.5">
+                          <span>Ajukan Pembatalan ${response.statusIzin}</span>
+                        </button>
+                      </div>
+                    `;
+                  }
+                }
+              } else if (response.canSelfCancel) {
+                bBox.innerHTML = `
+                  <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs space-y-2 shadow-2xs">
+                    <p class="text-amber-900 font-medium leading-relaxed">
+                      <b>Tidak sengaja check-out?</b> Waktu saat ini masih dalam rentang jam masuk pagi (sebelum <b>${response.batasJam}</b>), Anda dapat membatalkan check-out ini secara mandiri.
+                    </p>
+                    <button onclick="handleBatalCheckoutMandiri()" class="btn-press w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-3 rounded-lg transition shadow-xs flex items-center justify-center gap-1.5">
+                      <span>Batalkan Check-out (Lanjut Bekerja)</span>
+                    </button>
+                  </div>
+                `;
+              } else {
+                if (response.isPendingBatal) {
+                  bBox.innerHTML = `
+                    <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs font-semibold text-center flex items-center justify-center gap-2 shadow-2xs">
+                      <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                      <span>Permohonan pembatalan check-out sedang ditinjau Supervisor / Admin.</span>
+                    </div>
+                  `;
+                } else {
+                  bBox.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-2 shadow-2xs">
+                      <p class="text-slate-600 font-medium leading-relaxed">
+                        Tidak sengaja check-out atau diminta supervisor melanjutkan pekerjaan? Ajukan permohonan pembatalan check-out kepada Supervisor / Admin.
+                      </p>
+                      <button onclick="handleAjukanBatalCheckout()" class="btn-press w-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold py-2.5 px-3 rounded-lg transition shadow-xs flex items-center justify-center gap-1.5">
+                        <span>Ajukan Pembatalan Check-out</span>
+                      </button>
+                    </div>
+                  `;
+                }
+              }
+            }
+          }
+        }).getTodayStatus(userToken);
+    }
+
+    function checkToken() {
+      let tokenInput = document.getElementById('token').value.trim();
+      if (!tokenInput) { Toast.fire({ icon: 'warning', title: 'Masukkan ID / Token Anda' }); return; }
+
+      let btn = document.getElementById('btn-login'); 
+      btn.disabled = true; 
+      btn.innerHTML = 'Memeriksa...';
+
+      google.script.run.withSuccessHandler(function(response) {
+          btn.disabled = false; 
+          btn.innerHTML = `<span>Masuk Sistem</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>`;
+
+          if (response.valid) {
+            userToken = tokenInput; 
+            userRealName = response.nama;
+            isAdminGlobal = response.isAdmin === true;
+            isSuperAdminGlobal = response.isSuperAdmin === true;
+
+            localStorage.setItem('ePresensi_Token', userToken); 
+            localStorage.setItem('ePresensi_Name', userRealName);
+            localStorage.setItem('ePresensi_IsAdmin', isAdminGlobal ? 'true' : 'false');
+            localStorage.setItem('ePresensi_IsSuperAdmin', isSuperAdminGlobal ? 'true' : 'false');
+
+            setProfileUI();
+            hideAll(); 
+            document.getElementById('dashboard-section').classList.remove('hidden'); 
+            updateDashboardButton();
+
+            Toast.fire({ icon: 'success', title: `Selamat datang, ${userRealName.split(' ')[0]}` });
+          } else { 
+            Swal.fire({ icon: 'error', title: 'Gagal Masuk', text: response.message, confirmButtonColor: '#4f46e5' }); 
+          }
+        }).withFailureHandler(function(err) {
+          btn.disabled = false; 
+          btn.innerText = 'Masuk Sistem'; 
+          Swal.fire({ icon: 'error', title: 'Gagal Terhubung', text: err.message, confirmButtonColor: '#4f46e5' });
+        }).validateToken(tokenInput);
+    }
+
+    function logout() {
+      userToken = ''; 
+      userRealName = ''; 
+      isAdminGlobal = false;
+      isSuperAdminGlobal = false;
+      document.getElementById('token').value = '';
+      localStorage.removeItem('ePresensi_Token'); 
+      localStorage.removeItem('ePresensi_Name');
+      localStorage.removeItem('ePresensi_IsAdmin');
+      localStorage.removeItem('ePresensi_IsSuperAdmin');
+      hideAll(); 
+      document.getElementById('login-section').classList.remove('hidden');
+      Toast.fire({ icon: 'info', title: 'Anda telah keluar' });
+    }
+
+    function backToDashboard() { 
+      hideAll(); 
+      document.getElementById('dashboard-section').classList.remove('hidden'); 
+      updateDashboardButton(); 
+    }
+
+    function backToDashboardFromSuccess() { 
+      hideAll(); 
+      document.getElementById('dashboard-section').classList.remove('hidden'); 
+      updateDashboardButton(); 
+    }
+
+    function startAttendance() {
+      if (currentAttendanceType === 'pulang') {
+        document.getElementById('strict-camera').click();
+        return;
+      }
+
+      if (selectedPresenceType === 'Hadir') {
+        document.getElementById('strict-camera').click();
+      } else {
+        // Presensi Sakit atau Izin
+        const judul = selectedPresenceType === 'Sakit' ? 'Presensi Sakit' : 'Presensi Izin';
+        const confirmColor = selectedPresenceType === 'Sakit' ? '#d97706' : '#0284c7';
+        const placeholderKet = selectedPresenceType === 'Sakit' ? 'Contoh: Demam, flu, istirahat dokter...' : 'Contoh: Urusan keluarga, dinas luar, kegiatan eksternal...';
+        
+        Swal.fire({
+          title: judul,
+          html: `
+            <div class="text-left space-y-2 text-xs">
+              <p class="text-slate-600 font-medium leading-relaxed">Presensi bebas dilakukan kapan saja tanpa batas jam dan tidak diperhitungkan keterlambatan.</p>
+              <div class="pt-1">
+                <label class="block font-bold text-slate-700 mb-1">Keterangan / Alasan (Opsional):</label>
+                <input type="text" id="swal-keterangan-izin" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-xs focus:border-[#4f46e5] outline-none" placeholder="${placeholderKet}">
+              </div>
+              <p class="text-[11px] text-slate-400">Wajib mengambil foto langsung menggunakan kamera.</p>
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonColor: confirmColor,
+          confirmButtonText: 'Buka Kamera & Foto',
+          cancelButtonText: 'Batal'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            const inputKet = document.getElementById('swal-keterangan-izin');
+            currentIzinKeterangan = inputKet ? inputKet.value.trim() : '';
+            document.getElementById('izin-camera').click();
+          }
+        });
+      }
+    }
+
+    function handleIzinCameraCapture(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const btn = document.getElementById('btn-absen-main');
+      btn.classList.add('hidden');
+      document.getElementById('loading-text').classList.remove('hidden');
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(position) {
+            currentLat = position.coords.latitude;
+            currentLon = position.coords.longitude;
+            processImageAndSend(file, currentLat, currentLon);
+          },
+          function(error) {
+            processImageAndSend(file, null, null);
+          },
+          { enableHighAccuracy: false, timeout: 3000, maximumAge: 60000 }
+        );
+      } else {
+        processImageAndSend(file, null, null);
+      }
+    }
+
+    function handleCameraCapture(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const btn = document.getElementById('btn-absen-main');
+      btn.classList.add('hidden');
+      document.getElementById('loading-text').classList.remove('hidden');
+
+      // Presensi Pulang: Langsung kirim foto
+      if (currentAttendanceType === 'pulang') {
+        processImageAndSend(file, null, null);
+        return;
+      }
+
+      // Presensi Masuk: Cek GPS untuk validasi WFO / WFH
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(position) {
+            currentLat = position.coords.latitude;
+            currentLon = position.coords.longitude;
+            processImageAndSend(file, currentLat, currentLon);
+          },
+          function(error) {
+            btn.classList.remove('hidden');
+            document.getElementById('loading-text').classList.add('hidden');
+            let msg = 'Pastikan GPS perangkat Anda telah aktif.';
+            if (error.code === 1) msg = 'Izin lokasi GPS ditolak oleh browser. Wajib izinkan lokasi untuk presensi Masuk.';
+            Swal.fire({ icon: 'error', title: 'GPS Tidak Terdeteksi', text: msg, confirmButtonColor: '#4f46e5' });
+            document.getElementById('strict-camera').value = '';
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+      } else {
+        btn.classList.remove('hidden');
+        document.getElementById('loading-text').classList.add('hidden');
+        Swal.fire({ icon: 'error', title: 'Perangkat Tidak Mendukung', text: 'Perangkat tidak mendukung geolokasi GPS.', confirmButtonColor: '#4f46e5' });
+        document.getElementById('strict-camera').value = '';
+      }
+    }
+
+    function processImageAndSend(file, lat, lon) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const MAX_WIDTH = 450;
+          let width = img.width, height = img.height;
+          if (width > MAX_WIDTH) { height = Math.round((height * MAX_WIDTH) / width); width = MAX_WIDTH; }
+          
+          canvas.width = width; canvas.height = height;
+          let ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          finalImageData = canvas.toDataURL('image/jpeg', 0.6); 
+          sendData(finalImageData, lat, lon);
+          document.getElementById('strict-camera').value = '';
+          const izinCam = document.getElementById('izin-camera');
+          if (izinCam) izinCam.value = '';
+        }
+        img.src = e.target.result;
+      }
+      reader.readAsDataURL(file);
+    }
+
+    function sendData(imageData, lat, lon) {
+      google.script.run
+        .withSuccessHandler(function(response) {
+           document.getElementById('loading-text').classList.add('hidden');
+           if (response.success) {
+             hideAll();
+             document.getElementById('res-foto').src = finalImageData;
+             document.getElementById('res-nama').innerText = response.nama;
+             document.getElementById('res-nim').innerText = response.nim;
+             document.getElementById('res-waktu').innerText = `${response.hari}, ${response.waktu.split(' ')[0]}`;
+
+             let statusEl = document.getElementById('res-status'); 
+             let titleEl = document.getElementById('res-title');
+
+             document.getElementById('row-status-masuk').classList.remove('hidden');
+             document.getElementById('row-durasi').classList.add('hidden');
+
+             if (response.tipe === 'pulang') {
+               document.getElementById('row-lokasi').classList.add('hidden');
+               titleEl.innerText = "Presensi Pulang Berhasil";
+               document.getElementById('row-status-masuk').classList.add('hidden'); 
+               document.getElementById('row-durasi').classList.remove('hidden'); 
+               
+               let finalDurasi = response.durasi
+                 .replace(' [MENUNGGU_ACC]', ' (Menunggu ACC Supervisor)')
+                 .replace(' [LEMBUR_DITOLAK]', ' (Lembur Ditolak)');
+               document.getElementById('res-durasi').innerText = finalDurasi;
+
+               Toast.fire({ icon: 'success', title: 'Presensi Pulang Tercatat' });
+             } else if (response.tipe === 'izin_sakit') {
+               document.getElementById('row-lokasi').classList.remove('hidden');
+               let badgeColor = response.kategori === 'Sakit' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-sky-50 text-sky-700 border-sky-200';
+               document.getElementById('res-lokasi-box').innerHTML = `
+                 <span class="px-2.5 py-0.5 border rounded font-bold text-xs ${badgeColor}">
+                   ${response.lokasi}
+                 </span>
+               `;
+
+               titleEl.innerText = "Presensi " + response.kategori + " Berhasil";
+               statusEl.innerText = response.status;
+               statusEl.className = response.kategori === 'Sakit' ? "font-bold text-amber-600" : "font-bold text-sky-600";
+               Toast.fire({ icon: 'success', title: 'Presensi ' + response.kategori + ' Tercatat' });
+             } else {
+               document.getElementById('row-lokasi').classList.remove('hidden');
+               let btnStyle = response.lokasi === 'WFO' ? 'bg-sky-50 text-[#4f46e5] border-sky-200' : 'bg-purple-50 text-purple-700 border-purple-200';
+               document.getElementById('res-lokasi-box').innerHTML = `
+                 <a href="${response.mapsLink}" target="_blank" class="px-2.5 py-0.5 border rounded font-bold text-xs ${btnStyle} inline-flex items-center gap-1 hover:opacity-85 transition">
+                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                   <span>${response.lokasi}</span>
+                 </a>
+               `;
+
+               titleEl.innerText = "Presensi Masuk Berhasil";
+               statusEl.innerText = response.status;
+               if (response.status === 'Terlambat') {
+                 statusEl.className = "font-bold text-rose-600";
+                 Toast.fire({ icon: 'warning', title: 'Dicatat Terlambat' });
+               } else {
+                 statusEl.className = "font-bold text-emerald-600";
+                 Toast.fire({ icon: 'success', title: 'Tepat Waktu' });
+               }
+             }
+             document.getElementById('success-section').classList.remove('hidden');
+           } else {
+             document.getElementById('btn-absen-main').classList.remove('hidden');
+             Swal.fire({ icon: 'error', title: 'Presensi Ditolak', text: response.message, confirmButtonColor: '#4f46e5' });
+             updateDashboardButton();
+           }
+        })
+        .withFailureHandler(function(err) {
+           document.getElementById('loading-text').classList.add('hidden');
+           document.getElementById('btn-absen-main').classList.remove('hidden');
+           Swal.fire({ icon: 'error', title: 'Kesalahan Jaringan', text: err.message, confirmButtonColor: '#4f46e5' });
+           updateDashboardButton();
+        })
+        .processAttendance(userToken, userRealName, imageData, lat, lon, selectedPresenceType, currentIzinKeterangan);
+    }
+
+    // MEMBUKA RIWAYAT - DIOPTIMALKAN (HANYA 1X FETCH KILAT)
+    function openHistoryView() {
+      hideAll(); 
+      document.getElementById('history-section').classList.remove('hidden');
+      document.getElementById('filter-time').value = 'today'; 
+      document.getElementById('extra-date-box').classList.add('hidden');
+
+      if (isUserAdmin()) {
+        document.getElementById('admin-filter-box').classList.remove('hidden');
+        const accountSelect = document.getElementById('filter-account'); 
+        accountSelect.innerHTML = '<option value="all">Semua Anggota Tim</option>';
+        
+        // Panggil data riwayat langsung tanpa delay
+        fetchHistoryFromServer();
+
+        // Ambil daftar user di latar belakang untuk isi filter (tanpa men-trigger fetch ulang)
+        google.script.run.withSuccessHandler(function(users) {
+          if (!users) return;
+          accountSelect.innerHTML = '<option value="all">Semua Anggota Tim</option>';
+          users.forEach(u => { 
+            accountSelect.innerHTML += `<option value="${u.token}">${u.nama}</option>`; 
+          });
+        }).getUserList();
+      } else {
+        document.getElementById('admin-filter-box').classList.add('hidden');
+        fetchHistoryFromServer();
+      }
+    }
+
+    function handleTimeFilterChange() {
+      const filterVal = document.getElementById('filter-time').value;
+      const extraBox = document.getElementById('extra-date-box');
+      const inDate = document.getElementById('input-specific-date');
+      const inMonth = document.getElementById('input-specific-month');
+
+      extraBox.classList.add('hidden');
+      inDate.classList.add('hidden');
+      inMonth.classList.add('hidden');
+
+      if (filterVal === 'specific-date') {
+        extraBox.classList.remove('hidden');
+        inDate.classList.remove('hidden');
+        if (!inDate.value) {
+          let today = new Date().toISOString().split('T')[0];
+          inDate.value = today;
+        }
+      } else if (filterVal === 'specific-month') {
+        extraBox.classList.remove('hidden');
+        inMonth.classList.remove('hidden');
+        if (!inMonth.value) {
+          let today = new Date();
+          let m = (today.getMonth() + 1).toString().padStart(2, '0');
+          inMonth.value = `${today.getFullYear()}-${m}`;
+        }
+      }
+      fetchHistoryFromServer();
+    }
+
+    function fetchHistoryFromServer() {
+      const container = document.getElementById('history-container');
+      const badge = document.getElementById('history-badge');
+      const timeFilter = document.getElementById('filter-time').value;
+      let extraParam = '';
+
+      if (timeFilter === 'specific-date') {
+        extraParam = document.getElementById('input-specific-date').value;
+        if (!extraParam) return;
+      } else if (timeFilter === 'specific-month') {
+        extraParam = document.getElementById('input-specific-month').value;
+        if (!extraParam) return;
+      }
+
+      let accountFilter = isUserAdmin() ? document.getElementById('filter-account').value : userToken;
+
+      container.innerHTML = '<div class="text-center text-xs text-[#4f46e5] font-bold py-10 flex items-center justify-center gap-2"><svg class="animate-spin h-5 w-5 text-[#4f46e5]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>Memuat data riwayat...</span></div>';
+      badge.innerText = 'Memuat...';
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          currentFilteredData = data;
+          renderedCount = 0;
+          container.innerHTML = '';
+          badge.innerText = `${data.length} Data`;
+
+          if (data.length === 0) {
+            container.innerHTML = '<div class="text-center py-12 bg-white rounded-xl border border-slate-200"><p class="text-slate-400 text-xs font-semibold">Tidak ada riwayat kehadiran pada filter ini.</p></div>';
+            document.getElementById('btn-load-more').classList.add('hidden');
+            return;
+          }
+          loadMoreData();
+        })
+        .withFailureHandler(function(err) {
+          container.innerHTML = `<div class="text-center py-8 text-rose-500 text-xs font-bold">Gagal memuat: ${err.message}</div>`;
+          badge.innerText = '0 Data';
+        }).getHistoryData(userToken, timeFilter, extraParam, accountFilter);
+    }
+
+    function loadMoreData() {
+      const container = document.getElementById('history-container');
+      const btnLoadMore = document.getElementById('btn-load-more');
+      
+      let sliceEnd = renderedCount + RENDER_LIMIT;
+      let dataToRender = currentFilteredData.slice(renderedCount, sliceEnd);
+
+      dataToRender.forEach(item => {
+        let isTerlambat = item.status === 'Terlambat' || item.status === 'Telat';
+        let isSakit = item.status === 'Sakit';
+        let isIzin = item.status === 'Izin';
+        let isSakitIzin = isSakit || isIzin;
+
+        let colorStatus = 'text-emerald-700 bg-emerald-50 border-emerald-200';
+        let dotColor = 'bg-emerald-500';
+        if (isTerlambat) {
+          colorStatus = 'text-rose-700 bg-rose-50 border-rose-200';
+          dotColor = 'bg-rose-500';
+        } else if (isSakit) {
+          colorStatus = 'text-amber-800 bg-amber-50 border-amber-200';
+          dotColor = 'bg-amber-500';
+        } else if (isIzin) {
+          colorStatus = 'text-sky-800 bg-sky-50 border-sky-200';
+          dotColor = 'bg-sky-500';
+        }
+
+        let colorLokasi = item.lokasi === 'WFO' ? 'text-sky-700 bg-sky-50 border-sky-200' : 'text-purple-700 bg-purple-50 border-purple-200';
+
+        let jamMasuk = item.waktuMasuk.split(' ')[1] || '-'; 
+        let jamPulang = item.waktuPulang !== '-' ? (item.waktuPulang.split(' ')[1] || '-') : '-';
+        let baseDurasi = item.durasi !== '-' ? item.durasi : '-';
+
+        let alasanText = '';
+        if (isSakitIzin) {
+          let match = item.lokasi ? item.lokasi.match(/\((.*?)\)/) : null;
+          if (match && match[1]) {
+            alasanText = match[1].trim();
+          } else if (item.lokasi && item.lokasi !== 'Sakit' && item.lokasi !== 'Izin' && item.lokasi !== '-') {
+            alasanText = item.lokasi.trim();
+          }
+          if (!alasanText) {
+            alasanText = 'Tidak ada keterangan tambahan.';
+          }
+        }
+        
+        let lemburBlockHtml = '';
+        if (!isSakitIzin && item.durasi !== '-' && item.durasi.includes('(+Lembur')) {
+          let parts = item.durasi.split(' (+Lembur ');
+          baseDurasi = parts[0]; 
+          let rawOt = parts[1].replace(')', '');
+
+          if (rawOt.includes('[MENUNGGU_ACC]')) {
+            let otTime = rawOt.replace(' [MENUNGGU_ACC]', '');
+            lemburBlockHtml = `
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs">
+                <div class="text-xs text-amber-900 font-bold flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  <span>Lembur +${otTime}</span>
+                  <span class="text-amber-700 font-medium block sm:inline">• Menunggu Persetujuan Supervisor</span>
+                </div>
+                ${isUserAdmin() ? `
+                  <div class="flex items-center gap-2">
+                    <button onclick="handleAccLembur(${item.rowIndex}, 'setujui', '${otTime}')" class="btn-press flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                      Setujui
+                    </button>
+                    <button onclick="handleAccLembur(${item.rowIndex}, 'tolak', '${otTime}')" class="btn-press flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs">
+                      Tolak
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          } else if (rawOt.includes('[LEMBUR_DITOLAK]')) {
+            lemburBlockHtml = `
+              <div class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1 rounded-lg">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                <span>Lembur Ditolak</span>
+              </div>
+            `;
+          } else {
+            let otTime = rawOt.replace(' [DISETUJUI]', '').trim();
+            lemburBlockHtml = `
+              <div class="inline-flex items-center gap-1.5 bg-sky-50 text-[#4f46e5] border border-sky-200 text-xs font-bold px-3 py-1 rounded-lg">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#4f46e5]"></span>
+                <span>Lembur +${otTime}</span>
+              </div>
+            `;
+          }
+        }
+
+        let tombolAdminUbahLokasi = '';
+        if (isUserAdmin() && !isSakitIzin) {
+          if (item.lokasi === 'WFH') {
+            tombolAdminUbahLokasi = `
+              <button onclick="handleUbahLokasi(${item.rowIndex}, 'WFO', '${item.nama}')" class="btn-press px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1 transition">
+                <span>Jadikan WFO</span>
+              </button>
+            `;
+          } else if (item.lokasi === 'WFO') {
+            tombolAdminUbahLokasi = `
+              <button onclick="handleUbahLokasi(${item.rowIndex}, 'WFH', '${item.nama}')" class="btn-press px-2.5 py-1 bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1 transition" title="Ubah status ke WFH (misal WFO lalu disuruh pulang lanjut di rumah)">
+                <span>Jadikan WFH</span>
+              </button>
+            `;
+          }
+        }
+
+        container.innerHTML += `
+          <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 card-corporate space-y-3">
+            <!-- Header Kartu: Profil, Hari, Tanggal, Status, Lokasi (Responsif Tanpa Squashing) -->
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                <a href="${item.originalLink}" target="_blank" class="shrink-0 block" title="Perbesar foto">
+                  <img src="${item.photo}" loading="lazy" class="w-11 h-13 sm:w-12 sm:h-14 object-cover rounded-xl border border-slate-200 shadow-2xs hover:opacity-90 transition" alt="Foto">
+                </a>
+                <div class="min-w-0 flex-1">
+                  <h4 class="font-bold text-sm sm:text-base text-slate-900 leading-snug break-words">${item.nama}</h4>
+                  <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs text-slate-500 font-mono mt-0.5">
+                    <span class="font-semibold text-slate-700">${item.nim}</span>
+                    <span class="text-slate-300">•</span>
+                    <span class="whitespace-nowrap">${item.hari}, ${item.waktuMasuk.split(' ')[0]}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Badges Kanan: Ringkas & Bersih -->
+              <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-1.5 shrink-0">
+                ${isSakit ? `
+                  <span id="status-badge-${item.rowIndex}" class="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md border text-amber-800 bg-amber-50 border-amber-200 whitespace-nowrap shadow-2xs">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    <span>Sakit</span>
+                  </span>
+                ` : isIzin ? `
+                  <span id="status-badge-${item.rowIndex}" class="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md border text-sky-800 bg-sky-50 border-sky-200 whitespace-nowrap shadow-2xs">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                    <span>Izin</span>
+                  </span>
+                ` : `
+                  <span id="status-badge-${item.rowIndex}" class="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md border ${colorStatus} whitespace-nowrap shadow-2xs">
+                    <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+                    <span>${item.status}</span>
+                  </span>
+                  ${item.lokasi !== '-' ? `
+                    <a id="lokasi-badge-${item.rowIndex}" href="${item.maps}" target="_blank" class="text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md border ${colorLokasi} inline-flex items-center gap-1 hover:opacity-80 transition whitespace-nowrap shadow-2xs" title="Buka di Google Maps">
+                      <span>${item.lokasi}</span>
+                    </a>
+                  ` : ''}
+                `}
+              </div>
+            </div>
+
+            ${isSakitIzin ? `
+              <!-- Kotak Keterangan Sakit/Izin (Full Width Bersih Tanpa Jam Kerja) -->
+              <div class="${isSakit ? 'bg-amber-50/90 border-amber-200 text-amber-950' : 'bg-sky-50/90 border-sky-200 text-sky-950'} border rounded-xl p-3 text-xs space-y-1.5 shadow-2xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-xs">Keterangan ${item.status}</span>
+                  <span class="text-[10px] font-mono text-slate-500 font-medium">Tercatat: ${jamMasuk} WIB</span>
+                </div>
+                <p class="text-slate-700 text-xs leading-relaxed break-words font-medium pl-0.5">${alasanText}</p>
+              </div>
+
+              <!-- Slot Aksi Supervisor Sakit/Izin (Bisa Anulir Status) -->
+              ${isUserAdmin() ? `
+                <div class="flex items-center justify-end pt-1">
+                  <div id="anulir-slot-${item.rowIndex}">
+                    <button onclick="handleAnulirCheckoutMentor(${item.rowIndex}, '${item.nama}', '${item.status}')" class="btn-press px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1 transition">
+                      <span>Anulir ${item.status}</span>
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            ` : `
+              <!-- Tiga Metrik: Masuk, Pulang, Total Jam Kerja (Khusus Hadir Normal) -->
+              <div class="grid grid-cols-3 bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-200 text-center divide-x divide-slate-200">
+                <div class="px-1">
+                  <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-400 tracking-wider">Masuk</span>
+                  <span id="jam-masuk-${item.rowIndex}" class="font-bold text-slate-800 text-xs sm:text-sm font-mono mt-0.5 block leading-tight">${jamMasuk}</span>
+                </div>
+                <div class="px-1">
+                  <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-400 tracking-wider">Pulang</span>
+                  <span id="jam-pulang-${item.rowIndex}" class="font-bold text-slate-800 text-xs sm:text-sm font-mono mt-0.5 block leading-tight">${jamPulang}</span>
+                </div>
+                <div class="px-1 flex flex-col justify-center items-center">
+                  <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-400 tracking-wider">Total Kerja</span>
+                  <span id="durasi-${item.rowIndex}" class="font-bold text-slate-800 text-[10px] sm:text-xs font-mono mt-0.5 block leading-tight whitespace-normal sm:whitespace-nowrap">${baseDurasi}</span>
+                </div>
+              </div>
+
+              <!-- Slot Lembur -->
+              <div id="lembur-slot-${item.rowIndex}">
+                ${lemburBlockHtml}
+              </div>
+
+              <!-- Slot Aksi Supervisor WFO/WFH, Anulir Check-out, & Koreksi Jam -->
+              <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 pt-1">
+                <div id="wfo-slot-${item.rowIndex}">
+                  ${tombolAdminUbahLokasi}
+                </div>
+                ${(isUserAdmin() && jamPulang !== '-') ? `
+                  <div id="anulir-slot-${item.rowIndex}">
+                    <button onclick="handleAnulirCheckoutMentor(${item.rowIndex}, '${item.nama}', 'Check-out')" class="btn-press px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1 transition">
+                      <span>Anulir Check-out</span>
+                    </button>
+                  </div>
+                ` : ''}
+                <div id="btn-koreksi-slot-${item.rowIndex}">
+                  ${isUserAdmin() ? `
+                    <button onclick="openModalEditLangsung(${item.rowIndex}, '${item.waktuMasuk.split(' ')[0]}', '${jamMasuk}', '${jamPulang}')" class="btn-press px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1">
+                      <span>Edit Jam</span>
+                    </button>
+                  ` : `
+                    <button onclick="openModalAjukanKoreksi(${item.rowIndex}, '${item.waktuMasuk.split(' ')[0]}', '${jamMasuk}', '${jamPulang}')" class="btn-press px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1">
+                      <span>Ajukan Koreksi</span>
+                    </button>
+                  `}
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      });
+
+      renderedCount += dataToRender.length;
+      if (renderedCount < currentFilteredData.length) {
+        btnLoadMore.classList.remove('hidden');
+      } else {
+        btnLoadMore.classList.add('hidden');
+      }
+    }
+
+    function handleAccLembur(rowIndex, aksi, otTime) {
+      const slot = document.getElementById(`lembur-slot-${rowIndex}`);
+      if (aksi === 'setujui') {
+        if (slot) {
+          slot.innerHTML = `
+            <div class="inline-flex items-center gap-1.5 bg-sky-50 text-[#4f46e5] border border-sky-200 text-xs font-bold px-3 py-1 rounded-lg">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#4f46e5]"></span>
+              <span>Lembur +${otTime}</span>
+            </div>
+          `;
+        }
+        Toast.fire({ icon: 'success', title: 'Lembur Disetujui' });
+      } else {
+        if (slot) {
+          slot.innerHTML = `
+            <div class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1 rounded-lg">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+              <span>Lembur Ditolak</span>
+            </div>
+          `;
+        }
+        Toast.fire({ icon: 'info', title: 'Lembur Ditolak' });
+      }
+
+      google.script.run
+        .withFailureHandler(function(err) {
+          Toast.fire({ icon: 'error', title: 'Gagal memperbarui spreadsheet' });
+        })
+        .accLembur(rowIndex, aksi, userToken);
+    }
+
+    function handleUbahWfo(rowIndex) {
+      handleUbahLokasi(rowIndex, 'WFO', '');
+    }
+
+    function handleUbahLokasi(rowIndex, targetLokasi, nama) {
+      let isToWfh = (targetLokasi === 'WFH');
+      let titleText = isToWfh ? 'Jadikan WFH?' : 'Jadikan WFO?';
+      let infoText = isToWfh
+        ? `Lokasi kehadiran <b class="text-slate-900">${nama || 'anggota tim'}</b> akan diubah menjadi <b>WFH (Work From Home)</b>.`
+        : `Lokasi kehadiran <b class="text-slate-900">${nama || 'anggota tim'}</b> akan diubah menjadi <b>WFO (Kantor)</b>.`;
+
+      Swal.fire({
+        title: titleText,
+        html: `
+          <div class="text-left text-xs space-y-2 pt-1 text-slate-600">
+            <p>${infoText}</p>
+            <div class="p-2.5 bg-purple-50 border border-purple-200 rounded-lg text-purple-950 font-medium">
+              Gunakan opsi ini jika anggota tim diinstruksikan oleh supervisor untuk berpindah tempat kerja antara kantor dan rumah.
+            </div>
+          </div>
+        `,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: isToWfh ? '#7c3aed' : '#4f46e5',
+        confirmButtonText: isToWfh ? 'Ya, Ubah ke WFH' : 'Ya, Ubah ke WFO',
+        cancelButtonText: 'Batal'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            title: 'Memproses...',
+            text: 'Mengubah lokasi...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+          });
+
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res.success) {
+                Swal.fire('Sukses', res.message, 'success');
+                
+                const item = currentFilteredData.find(x => x.rowIndex === rowIndex);
+                if (item) {
+                  item.lokasi = res.newLokasi;
+                  if (res.newDurasi && res.newDurasi !== '-') item.durasi = res.newDurasi;
+                }
+
+                const cardBadge = document.getElementById(`lokasi-badge-${rowIndex}`);
+                if (cardBadge) {
+                  let colorLokasi = (res.newLokasi === 'WFO')
+                    ? 'text-sky-700 bg-sky-50 border-sky-200'
+                    : 'text-purple-700 bg-purple-50 border-purple-200';
+                  cardBadge.className = `text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md border ${colorLokasi} inline-flex items-center gap-1 hover:opacity-80 transition whitespace-nowrap shadow-2xs`;
+                  cardBadge.innerHTML = `<span>${res.newLokasi}</span>`;
+                }
+
+                const slot = document.getElementById(`wfo-slot-${rowIndex}`);
+                if (slot) {
+                  if (res.newLokasi === 'WFH') {
+                    slot.innerHTML = `
+                      <button onclick="handleUbahLokasi(${rowIndex}, 'WFO', '${nama}')" class="btn-press px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1 transition">
+                        <span>Jadikan WFO</span>
+                      </button>
+                    `;
+                  } else {
+                    slot.innerHTML = `
+                      <button onclick="handleUbahLokasi(${rowIndex}, 'WFH', '${nama}')" class="btn-press px-2.5 py-1 bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1 transition" title="Ubah status ke WFH (misal WFO lalu disuruh pulang lanjut di rumah)">
+                        <span>Jadikan WFH</span>
+                      </button>
+                    `;
+                  }
+                }
+
+                const elDurasi = document.getElementById(`durasi-${rowIndex}`);
+                if (elDurasi && res.newDurasi && res.newDurasi !== '-') {
+                  elDurasi.innerText = res.newDurasi;
+                }
+              } else {
+                Swal.fire('Gagal', res.message, 'error');
+              }
+            })
+            .withFailureHandler(function(err) {
+              Swal.fire('Error', err.message, 'error');
+            })
+            .ubahTipeLokasi(rowIndex, targetLokasi, userToken);
+        }
+      });
+    }
+
+    // SINKRONISASI DATA SHEETS KHUSUS SUPER ADMIN
+    function triggerUpdateDataLama() {
+      const btn = document.getElementById('btn-update-sheets');
+      btn.disabled = true;
+      btn.innerText = 'Menyinkronkan Spreadsheet...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = 'Sinkronkan Data Spreadsheet';
+          Swal.fire({ icon: 'success', title: 'Selesai', text: res.message, confirmButtonColor: '#4f46e5' });
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = 'Sinkronkan Data Spreadsheet';
+          Swal.fire({ icon: 'error', title: 'Gagal', text: err.message, confirmButtonColor: '#4f46e5' });
+        })
+        .updateDataLama(userToken);
+    }
+
+    function openDispensasiView() {
+      hideAll();
+      document.getElementById('dispensasi-section').classList.remove('hidden');
+      const sel = document.getElementById('disp-token');
+      sel.innerHTML = '<option value="">Memuat daftar tim...</option>';
+
+      google.script.run.withSuccessHandler(function(users) {
+        sel.innerHTML = '<option value="">-- Pilih Anggota Tim --</option>';
+        users.forEach(u => { 
+          sel.innerHTML += `<option value="${u.token}">${u.nama} (${u.token})</option>`; 
+        });
+      }).getUserList();
+
+      muatDaftarDispensasiTabel();
+    }
+
+    function simpanDispensasiForm() {
+      const tgl = document.getElementById('disp-tgl').value;
+      const token = document.getElementById('disp-token').value;
+      const jam = document.getElementById('disp-jam').value;
+      const paksaWfo = document.getElementById('disp-paksa-wfo').checked;
+      const ket = document.getElementById('disp-ket').value.trim();
+
+      if (!tgl || !token) {
+        Swal.fire('Perhatian', 'Pilih tanggal dan anggota tim terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-disp');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = 'Simpan Jadwal Khusus';
+          if (res.success) {
+            Swal.fire('Berhasil', res.message, 'success');
+            document.getElementById('disp-ket').value = '';
+            document.getElementById('disp-paksa-wfo').checked = false;
+            muatDaftarDispensasiTabel();
+          } else {
+            Swal.fire('Gagal', res.message, 'error');
+          }
+        })
+        .simpanDispensasi(token, tgl, jam, paksaWfo, ket, userRealName, userToken);
+    }
+
+    function muatDaftarDispensasiTabel() {
+      const tbody = document.getElementById('dispensasi-table-body');
+      tbody.innerHTML = '<tr><td colspan="6" class="p-3 text-center text-slate-400">Memuat data...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          if (!data || data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="p-3 text-center text-slate-400">Belum ada dispensasi tercatat.</td></tr>';
+            return;
+          }
+          let html = '';
+          data.forEach(item => {
+            html += `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="p-3 font-medium">${item.tanggal}</td>
+                <td class="p-3 font-bold text-slate-800">${item.nama}</td>
+                <td class="p-3 text-[#4f46e5] font-bold font-mono">${item.batasJam}</td>
+                <td class="p-3">${item.paksaWfo ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Ya</span>' : '<span class="text-slate-400 text-[10px]">Tidak</span>'}</td>
+                <td class="p-3 text-slate-600">${item.keterangan}</td>
+                <td class="p-3 text-center">
+                  <button onclick="hapusDispensasiItem(${item.rowIndex})" class="text-rose-600 hover:text-rose-800 font-bold text-xs">Hapus</button>
+                </td>
+              </tr>
+            `;
+          });
+          tbody.innerHTML = html;
+        })
+        .getDaftarDispensasi();
+    }
+
+    function hapusDispensasiItem(rowIndex) {
+      Swal.fire({
+        title: 'Hapus Dispensasi?',
+        text: 'Jadwal khusus anggota tim ini akan dihapus dari sistem.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#4f46e5',
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res.success) {
+                Toast.fire({ icon: 'success', title: res.message });
+                muatDaftarDispensasiTabel();
+              } else {
+                Swal.fire('Gagal', res.message, 'error');
+              }
+            })
+            .hapusDispensasi(rowIndex, userToken);
+        }
+      });
+    }
+
+    function exportPDF() {
+      if (currentFilteredData.length === 0) { Toast.fire({ icon: 'error', title: 'Data kosong' }); return; }
+      const { jsPDF } = window.jspdf; 
+      const doc = new jsPDF('landscape'); 
+      
+      doc.setFontSize(14); 
+      doc.text("Laporan Kehadiran Anggota Tim", 14, 15);
+      doc.setFontSize(9); 
+      doc.text("AttendGeo Attendance Report • Dicetak: " + new Date().toLocaleString('id-ID'), 14, 21);
+
+      let bodyData = currentFilteredData.map((item, index) => {
+         let bersihDurasi = item.durasi
+           .replace(' [MENUNGGU_ACC]', ' (Menunggu ACC)')
+           .replace(' [LEMBUR_DITOLAK]', ' (Ditolak)');
+         return [ 
+           index + 1, 
+           item.hari, 
+           item.waktuMasuk.split(' ')[0], 
+           item.waktuMasuk.split(' ')[1], 
+           item.lokasi, 
+           item.waktuPulang !== '-' ? item.waktuPulang.split(' ')[1] : '-', 
+           item.lokasiPulang, 
+           bersihDurasi, 
+           item.nim, 
+           item.nama, 
+           item.status 
+         ];
+      });
+
+      doc.autoTable({ 
+        head: [['No', 'Hari', 'Tanggal', 'Jam Masuk', 'Lokasi Masuk', 'Jam Pulang', 'Lokasi Pulang', 'Durasi Kerja', 'ID / Token', 'Nama Lengkap', 'Status']], 
+        body: bodyData, 
+        startY: 26, 
+        theme: 'grid', 
+        styles: { fontSize: 8 }, 
+        headStyles: { fillColor: [79, 70, 229] } 
+      });
+
+      doc.save(`Laporan_Presensi_AttendGeo_${Date.now()}.pdf`); 
+      Toast.fire({ icon: 'success', title: 'PDF Berhasil Diunduh' });
+    }
+
+    function exportCSV() {
+      if (currentFilteredData.length === 0) { Toast.fire({ icon: 'error', title: 'Data kosong' }); return; }
+      let csvContent = "data:text/csv;charset=utf-8,# AttendGeo - Rekap Kehadiran Operasional\n";
+      csvContent += "No,Hari,Tanggal,Jam Masuk,Lokasi Masuk,Link Maps Masuk,Jam Pulang,Lokasi Pulang,Link Maps Pulang,Durasi Kerja,ID Pengguna,Nama Lengkap,Status Presensi\n";
+      
+      currentFilteredData.forEach((item, i) => { 
+        let tgl = item.waktuMasuk.split(' ')[0]; 
+        let jMasuk = item.waktuMasuk.split(' ')[1]; 
+        let jPulang = item.waktuPulang !== '-' ? item.waktuPulang.split(' ')[1] : '-'; 
+        let bersihDurasi = item.durasi
+          .replace(' [MENUNGGU_ACC]', ' (Menunggu ACC)')
+          .replace(' [LEMBUR_DITOLAK]', ' (Ditolak)');
+        csvContent += `${i + 1},"${item.hari}","${tgl}","${jMasuk}","${item.lokasi}","${item.maps}","${jPulang}","${item.lokasiPulang}","${item.mapsPulang}","${bersihDurasi}","${item.nim}","${item.nama}","${item.status}"\n`; 
+      });
+
+      const link = document.createElement("a"); 
+      link.setAttribute("href", encodeURI(csvContent)); 
+      link.setAttribute("download", `Rekap_Presensi_AttendGeo_${Date.now()}.csv`);
+      document.body.appendChild(link); 
+      link.click(); 
+      document.body.removeChild(link); 
+      Toast.fire({ icon: 'success', title: 'CSV Berhasil Diunduh' });
+    }
+  
+    // ==================== FITUR KOREKSI JAM PRESENSI ====================
+    function checkPendingKoreksiCount() {
+      if (!isUserAdmin()) return;
+      google.script.run
+        .withSuccessHandler(function(list) {
+          const badge = document.getElementById('badge-koreksi-count');
+          if (badge) {
+            if (list && list.length > 0) {
+              badge.innerText = list.length;
+              badge.classList.remove('hidden');
+            } else {
+              badge.classList.add('hidden');
+            }
+          }
+        })
+        .getDaftarKoreksi(userToken);
+    }
+
+    function openDaftarKoreksiView() {
+      hideAll();
+      document.getElementById('koreksi-section').classList.remove('hidden');
+      muatDaftarKoreksi();
+    }
+
+    function cleanTimeForInput(val) {
+      if (!val || val === '-' || val.toString().trim() === '') return '';
+      let s = val.toString().trim();
+      let m = s.match(/(\d{1,2}):(\d{2})/);
+      if (m) {
+        let h = parseInt(m[1], 10);
+        return (h < 10 ? '0' + h : '' + h) + ':' + m[2];
+      }
+      return '';
+    }
+
+    function cleanDateForDisplay(val) {
+      if (!val || val === '-' || val.toString().trim() === '') return '-';
+      let s = val.toString().trim();
+      let months = {'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04', 'May': '05', 'Jun': '06',
+                    'Jul': '07', 'Aug': '08', 'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'};
+      let mGmt = s.match(/([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/);
+      if (mGmt && months[mGmt[1]]) {
+        let day = parseInt(mGmt[2], 10);
+        return (day < 10 ? '0' + day : '' + day) + '-' + months[mGmt[1]] + '-' + mGmt[3];
+      }
+      let m = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
+      if (m) {
+        let d = parseInt(m[1], 10);
+        let mo = parseInt(m[2], 10);
+        return (d < 10 ? '0' + d : '' + d) + '-' + (mo < 10 ? '0' + mo : '' + mo) + '-' + m[3];
+      }
+      return s.split(' ')[0];
+    }
+
+    function muatDaftarKoreksi() {
+      const container = document.getElementById('koreksi-container');
+      const badgeCount = document.getElementById('koreksi-badge-count');
+      container.innerHTML = '<div class="text-center text-xs text-[#4f46e5] font-bold py-8 flex items-center justify-center gap-2"><svg class="animate-spin h-4 w-4 text-[#4f46e5]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>Memuat daftar pengajuan koreksi...</span></div>';
+      
+      google.script.run
+        .withSuccessHandler(function(list) {
+          container.innerHTML = '';
+          if (!list || list.length === 0) {
+            badgeCount.innerText = '0 Pengajuan';
+            const dBadge = document.getElementById('badge-koreksi-count');
+            if (dBadge) dBadge.classList.add('hidden');
+            container.innerHTML = '<div class="text-center py-10 bg-white rounded-xl border border-slate-200"><p class="text-slate-400 text-xs font-semibold">Belum ada pengajuan koreksi jam yang menunggu persetujuan.</p></div>';
+            return;
+          }
+          
+          badgeCount.innerText = list.length + ' Pengajuan';
+          const dBadge = document.getElementById('badge-koreksi-count');
+          if (dBadge) {
+            dBadge.innerText = list.length;
+            dBadge.classList.remove('hidden');
+          }
+
+          list.forEach(item => {
+            let tglDisplay = cleanDateForDisplay(item.tanggal);
+            let jamMasukLamaClean = cleanTimeForInput(item.jamMasukLama);
+            let jamPulangLamaClean = cleanTimeForInput(item.jamPulangLama);
+
+            if (item.isBatalCheckout) {
+              let alasanClean = item.alasan.replace('[PERMOHONAN BATAL CHECKOUT] ', '');
+              container.innerHTML += `
+                <div id="koreksi-card-${item.koreksiRowIndex}" class="bg-white p-4 sm:p-5 rounded-xl border border-rose-200 shadow-2xs space-y-3">
+                  <div class="flex items-start justify-between gap-2.5 pb-2.5 border-b border-rose-100">
+                    <div>
+                      <h4 class="font-bold text-sm sm:text-base text-slate-900">${item.nama} <span class="text-xs font-mono text-slate-500 font-normal">(${item.token})</span></h4>
+                      <p class="text-xs text-slate-500 font-medium mt-0.5">
+                        Tanggal: <span class="font-bold text-slate-800">${tglDisplay}</span>
+                        <span class="text-slate-300 mx-1">•</span>
+                        Diajukan: <span class="font-mono text-slate-600">${item.timestamp}</span>
+                      </p>
+                    </div>
+                    <span class="text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+                      Permohonan Batal Check-out
+                    </span>
+                  </div>
+
+                  <div class="bg-rose-50/70 p-3 rounded-lg border border-rose-200 text-xs text-slate-700 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 font-bold text-slate-800">
+                      <span>Waktu Masuk Tercatat: <b class="font-mono text-emerald-700">${jamMasukLamaClean || '-'}</b></span>
+                      <span>Check-out yang Ingin Dibatalkan: <b class="font-mono text-rose-700">${jamPulangLamaClean || '-'}</b></span>
+                    </div>
+                    <div>
+                      <span class="font-bold text-slate-600 block mb-0.5">Alasan:</span>
+                      <p class="text-slate-800 font-medium bg-white p-2.5 rounded border border-slate-200">"${alasanClean}"</p>
+                    </div>
+                    <p class="text-[11px] text-rose-800 font-medium">
+                      Jika disetujui, check-out akan dibatalkan dan status anggota tim kembali aktif masuk.
+                    </p>
+                  </div>
+
+                  <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+                    <button onclick="handleProsesKoreksi(${item.koreksiRowIndex}, ${item.presensiRowIndex}, '${tglDisplay}', 'tolak', true)" class="btn-press px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition shadow-xs">
+                      Tolak
+                    </button>
+                    <button onclick="handleProsesKoreksi(${item.koreksiRowIndex}, ${item.presensiRowIndex}, '${tglDisplay}', 'setujui', true)" class="btn-press px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                      Setujui Batal Check-out
+                    </button>
+                  </div>
+                </div>
+              `;
+            } else {
+              let jamMasukBaruClean = cleanTimeForInput(item.jamMasukBaru);
+              let jamPulangBaruClean = cleanTimeForInput(item.jamPulangBaru);
+              let valMasuk = jamMasukBaruClean || jamMasukLamaClean || '07:30';
+              let valPulang = jamPulangBaruClean || jamPulangLamaClean || '16:00';
+              
+              container.innerHTML += `
+                <div id="koreksi-card-${item.koreksiRowIndex}" class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-2xs space-y-3">
+                  <div class="flex items-start justify-between gap-2.5 pb-2.5 border-b border-slate-100">
+                    <div>
+                      <h4 class="font-bold text-sm sm:text-base text-slate-900">${item.nama} <span class="text-xs font-mono text-slate-500 font-normal">(${item.token})</span></h4>
+                      <p class="text-xs text-slate-500 font-medium mt-0.5">
+                        Tanggal: <span class="font-bold text-slate-800">${tglDisplay}</span>
+                        <span class="text-slate-300 mx-1">•</span>
+                        Diajukan: <span class="font-mono text-slate-600">${item.timestamp}</span>
+                      </p>
+                    </div>
+                    <span class="text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                      Menunggu Persetujuan
+                    </span>
+                  </div>
+
+                  <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs text-slate-700">
+                    <span class="font-bold text-slate-600 block mb-1">Alasan Pengaju:</span>
+                    <p class="text-slate-800 font-medium bg-white p-2.5 rounded border border-slate-200">"${item.alasan}"</p>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-2">
+                      <div class="flex items-center justify-between text-xs pb-1 border-b border-slate-200">
+                        <span class="font-bold text-slate-800">Jam Masuk</span>
+                        <span class="text-[11px] text-slate-500">Lama: <b class="font-mono text-slate-700">${jamMasukLamaClean || '-'}</b></span>
+                      </div>
+
+                      <div class="flex items-center justify-between text-xs py-1 px-2 rounded bg-sky-50 border border-sky-100">
+                        <span class="text-sky-800 font-semibold">Diajukan:</span>
+                        <span class="font-mono font-bold ${jamMasukBaruClean ? 'text-sky-700' : 'text-slate-400 italic'}">
+                          ${jamMasukBaruClean ? jamMasukBaruClean : 'Tidak Diubah'}
+                        </span>
+                      </div>
+
+                      <div class="pt-1">
+                        <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1 tracking-wider">Jam Masuk Disetujui (Supervisor):</label>
+                        <input type="time" id="input-koreksi-masuk-${item.koreksiRowIndex}" value="${valMasuk}" class="w-full p-2 border border-slate-300 rounded-lg text-sm bg-white font-mono font-bold focus:border-[#4f46e5] outline-none">
+                      </div>
+                    </div>
+
+                    <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-2">
+                      <div class="flex items-center justify-between text-xs pb-1 border-b border-slate-200">
+                        <span class="font-bold text-slate-800">Jam Pulang</span>
+                        <span class="text-[11px] text-slate-500">Lama: <b class="font-mono text-slate-700">${jamPulangLamaClean || '-'}</b></span>
+                      </div>
+
+                      <div class="flex items-center justify-between text-xs py-1 px-2 rounded bg-sky-50 border border-sky-100">
+                        <span class="text-sky-800 font-semibold">Diajukan:</span>
+                        <span class="font-mono font-bold ${jamPulangBaruClean ? 'text-sky-700' : 'text-slate-400 italic'}">
+                          ${jamPulangBaruClean ? jamPulangBaruClean : 'Tidak Diubah'}
+                        </span>
+                      </div>
+
+                      <div class="pt-1">
+                        <label class="block text-[10px] uppercase font-bold text-slate-500 mb-1 tracking-wider">Jam Pulang Disetujui (Supervisor):</label>
+                        <input type="time" id="input-koreksi-pulang-${item.koreksiRowIndex}" value="${valPulang}" class="w-full p-2 border border-slate-300 rounded-lg text-sm bg-white font-mono font-bold focus:border-[#4f46e5] outline-none">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+                    <button onclick="handleProsesKoreksi(${item.koreksiRowIndex}, ${item.presensiRowIndex}, '${tglDisplay}', 'tolak', false)" class="btn-press px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs">
+                      Tolak
+                    </button>
+                    <button onclick="handleProsesKoreksi(${item.koreksiRowIndex}, ${item.presensiRowIndex}, '${tglDisplay}', 'setujui', false)" class="btn-press px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">
+                      Setujui Koreksi
+                    </button>
+                  </div>
+                </div>
+              `;
+            }
+          });
+        })
+        .withFailureHandler(function(err) {
+          container.innerHTML = '<div class="text-center py-8 text-rose-500 text-xs font-bold">Gagal memuat: ' + err.message + '</div>';
+        })
+        .getDaftarKoreksi(userToken);
+    }
+
+    function handleProsesKoreksi(koreksiRowIndex, presensiRowIndex, tanggalStr, aksi, isBatalCheckout) {
+      let jamMasukFinal = '';
+      let jamPulangFinal = '';
+
+      if (isBatalCheckout) {
+        jamPulangFinal = '[BATAL CHECKOUT]';
+      } else {
+        const inMasuk = document.getElementById('input-koreksi-masuk-' + koreksiRowIndex);
+        const inPulang = document.getElementById('input-koreksi-pulang-' + koreksiRowIndex);
+        jamMasukFinal = inMasuk ? cleanTimeForInput(inMasuk.value) : '';
+        jamPulangFinal = inPulang ? cleanTimeForInput(inPulang.value) : '';
+      }
+      
+      let confirmMsg = '';
+      if (isBatalCheckout) {
+        confirmMsg = (aksi === 'setujui')
+          ? 'Setujui pembatalan check-out ini? Anggota tim akan kembali aktif masuk dan jam kerjanya berlanjut.'
+          : 'Tolak permohonan pembatalan check-out ini?';
+      } else {
+        confirmMsg = (aksi === 'setujui') 
+          ? `Setujui pengajuan ini dengan Jam Masuk: ${jamMasukFinal || '-'} dan Jam Pulang: ${jamPulangFinal || '-'}?` 
+          : `Yakin ingin menolak pengajuan koreksi jam ini?`;
+      }
+
+      Swal.fire({
+        title: (aksi === 'setujui') ? 'Konfirmasi Persetujuan' : 'Konfirmasi Penolakan',
+        text: confirmMsg,
+        icon: (aksi === 'setujui') ? 'question' : 'warning',
+        showCancelButton: true,
+        confirmButtonText: (aksi === 'setujui') ? 'Ya, Setujui' : 'Ya, Tolak',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: (aksi === 'setujui') ? '#059669' : '#e11d48',
+        cancelButtonColor: '#94a3b8'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            title: 'Memproses...',
+            text: 'Menyimpan status...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+          });
+
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res.success) {
+                Swal.fire('Sukses', res.message, 'success');
+                const card = document.getElementById('koreksi-card-' + koreksiRowIndex);
+                if (card) {
+                  card.remove();
+                }
+                const container = document.getElementById('koreksi-container');
+                const remaining = container.children.length;
+                const badgeCount = document.getElementById('koreksi-badge-count');
+                const dBadge = document.getElementById('badge-koreksi-count');
+                if (remaining === 0) {
+                  badgeCount.innerText = '0 Pengajuan';
+                  if (dBadge) dBadge.classList.add('hidden');
+                  container.innerHTML = '<div class="text-center py-10 bg-white rounded-xl border border-slate-200"><p class="text-slate-400 text-xs font-semibold">Belum ada pengajuan koreksi jam yang menunggu persetujuan.</p></div>';
+                } else {
+                  badgeCount.innerText = remaining + ' Pengajuan';
+                  if (dBadge) dBadge.innerText = remaining;
+                }
+                if (res.isDeleted) {
+                  fetchHistoryFromServer();
+                } else if (res.updatedData) {
+                  updateCardInPlace(presensiRowIndex, res.updatedData);
+                  const aSlot = document.getElementById('anulir-slot-' + presensiRowIndex);
+                  if (aSlot) aSlot.innerHTML = '';
+                }
+              } else {
+                Swal.fire('Gagal', res.message, 'error');
+              }
+            })
+            .withFailureHandler(function(err) {
+              Swal.fire('Error', err.message, 'error');
+            })
+            .prosesKoreksi(koreksiRowIndex, presensiRowIndex, tanggalStr, jamMasukFinal, jamPulangFinal, aksi, userToken);
+        }
+      });
+    }
+
+    // ==================== FITUR BATAL & ANULIR CHECK-OUT ====================
+    function handleBatalCheckoutMandiri() {
+      Swal.fire({
+        title: 'Batalkan Presensi?',
+        html: `
+          <div class="text-left text-xs space-y-2 pt-1 text-slate-600">
+            <p>Apakah Anda ingin membatalkan presensi atau check-out yang baru saja dilakukan?</p>
+            <div class="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 font-medium">
+              Status presensi atau check-out akan dibatalkan sehingga Anda dapat melanjutkan jam kerja atau melakukan presensi ulang.
+            </div>
+          </div>
+        `,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Batalkan',
+        cancelButtonText: 'Kembali',
+        confirmButtonColor: '#4f46e5',
+        cancelButtonColor: '#94a3b8'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            title: 'Memproses...',
+            text: 'Membatalkan...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+          });
+
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res.success) {
+                Swal.fire('Sukses', res.message, 'success');
+                updateDashboardButton();
+              } else {
+                Swal.fire('Perhatian', res.message, 'warning');
+                updateDashboardButton();
+              }
+            })
+            .withFailureHandler(function(err) {
+              Swal.fire('Error', err.message, 'error');
+            })
+            .batalCheckoutMandiri(userToken);
+        }
+      });
+    }
+
+    function handleAjukanBatalCheckout() {
+      Swal.fire({
+        title: 'Ajukan Pembatalan ke Supervisor',
+        html: `
+          <div class="text-left text-xs space-y-2.5 pt-1 text-slate-600">
+            <p>Karena waktu telah melewati batas jam masuk pagi, pembatalan presensi memerlukan persetujuan Supervisor / Admin.</p>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Alasan Pembatalan <span class="text-rose-500">*</span>:</label>
+              <textarea id="swal-alasan-batal" rows="3" placeholder="Contoh: Tidak sengaja menekan check-out / salah pilih status sakit..." class="w-full p-2.5 border border-slate-300 rounded-lg text-xs bg-slate-50 resize-none font-medium"></textarea>
+            </div>
+          </div>
+        `,
+        icon: 'info',
+        showCancelButton: true,
+        confirmButtonText: 'Kirim Permohonan',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#4f46e5',
+        cancelButtonColor: '#94a3b8',
+        preConfirm: () => {
+          const alasan = document.getElementById('swal-alasan-batal').value.trim();
+          if (!alasan) {
+            Swal.showValidationMessage('Harap isi alasan permohonan!');
+            return false;
+          }
+          return alasan;
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            title: 'Mengirim...',
+            text: 'Mengirim permohonan ke supervisor...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+          });
+
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res.success) {
+                Swal.fire('Terkirim', res.message, 'success');
+                updateDashboardButton();
+              } else {
+                Swal.fire('Gagal', res.message, 'error');
+              }
+            })
+            .withFailureHandler(function(err) {
+              Swal.fire('Error', err.message, 'error');
+            })
+            .ajukanBatalCheckout(userToken, result.value);
+        }
+      });
+    }
+
+    function handleAnulirCheckoutMentor(rowIndex, nama, statusTipe) {
+      let isStatusIzinSakit = (statusTipe === 'Sakit' || statusTipe === 'Izin');
+      let titleText = isStatusIzinSakit ? `Anulir ${statusTipe}?` : 'Anulir Check-out?';
+      let confirmText = isStatusIzinSakit ? `Ya, Anulir ${statusTipe}` : 'Ya, Anulir Check-out';
+      let infoText = isStatusIzinSakit
+        ? `Data presensi <b>${statusTipe}</b> untuk <b class="text-slate-900">${nama}</b> akan dibatalkan & dihapus dari sistem. Anggota tim dapat melakukan presensi ulang.`
+        : `Waktu pulang dan durasi akan di-reset. Waktu masuk tetap utuh dan status anggota tim kembali <b>Aktif Bekerja</b>.`;
+
+      Swal.fire({
+        title: titleText,
+        html: `
+          <div class="text-left text-xs space-y-2 pt-1 text-slate-600">
+            <p>Yakin ingin menganulir presensi untuk <b class="text-slate-900">${nama}</b>?</p>
+            <div class="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 font-medium">
+              ${infoText}
+            </div>
+          </div>
+        `,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: confirmText,
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#e11d48',
+        cancelButtonColor: '#94a3b8'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            title: 'Memproses...',
+            text: 'Menganulir presensi...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+          });
+
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res.success) {
+                Swal.fire('Berhasil', res.message, 'success');
+                if (res.isDeleted) {
+                  fetchHistoryFromServer();
+                } else {
+                  updateCardInPlace(rowIndex, res.updatedData);
+                  const aSlot = document.getElementById('anulir-slot-' + rowIndex);
+                  if (aSlot) aSlot.innerHTML = '';
+                }
+              } else {
+                Swal.fire('Gagal', res.message, 'error');
+              }
+            })
+            .withFailureHandler(function(err) {
+              Swal.fire('Error', err.message, 'error');
+            })
+            .anulirCheckoutMentor(rowIndex, userToken);
+        }
+      });
+    }
+
+    function openModalEditLangsung(presensiRowIndex, tanggalStr, currentMasuk, currentPulang) {
+      let cleanMasuk = cleanTimeForInput(currentMasuk) || '07:30';
+      let cleanPulang = cleanTimeForInput(currentPulang) || '16:00';
+      let tglClean = cleanDateForDisplay(tanggalStr);
+      
+      Swal.fire({
+        title: 'Edit Jam Presensi',
+        html: `
+          <div class="text-left text-xs space-y-3 pt-2">
+            <p class="text-slate-500 font-medium">Ubah jam masuk atau jam pulang untuk tanggal <b class="text-slate-800">${tglClean}</b>. Status terlambat dan durasi dihitung ulang secara otomatis.</p>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Jam Masuk (Format 24 Jam):</label>
+              <input type="time" id="swal-edit-masuk" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm bg-slate-50 font-mono font-bold" value="${cleanMasuk}">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Jam Pulang (Format 24 Jam):</label>
+              <input type="time" id="swal-edit-pulang" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm bg-slate-50 font-mono font-bold" value="${cleanPulang}">
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Simpan Perubahan',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#4f46e5',
+        cancelButtonColor: '#94a3b8',
+        preConfirm: () => {
+          const masuk = cleanTimeForInput(document.getElementById('swal-edit-masuk').value);
+          const pulang = cleanTimeForInput(document.getElementById('swal-edit-pulang').value);
+          if (!masuk && !pulang) {
+            Swal.showValidationMessage('Harap isi minimal jam masuk atau jam pulang!');
+            return false;
+          }
+          return { masuk: masuk || '-', pulang: pulang || '-' };
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            title: 'Menyimpan...',
+            text: 'Sedang memperbarui jam presensi...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+          });
+          
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res.success) {
+                Swal.fire('Berhasil', res.message, 'success');
+                updateCardInPlace(presensiRowIndex, res.updatedData);
+              } else {
+                Swal.fire('Gagal', res.message, 'error');
+              }
+            })
+            .withFailureHandler(function(err) {
+              Swal.fire('Error', err.message, 'error');
+            })
+            .editLangsungPresensi(presensiRowIndex, tglClean, result.value.masuk, result.value.pulang, userToken);
+        }
+      });
+    }
+
+    function openModalAjukanKoreksi(presensiRowIndex, tanggalStr, currentMasuk, currentPulang) {
+      let cleanMasuk = cleanTimeForInput(currentMasuk);
+      let cleanPulang = cleanTimeForInput(currentPulang);
+      let tglClean = cleanDateForDisplay(tanggalStr);
+
+      Swal.fire({
+        title: 'Pengajuan Koreksi Jam',
+        html: `
+          <div class="text-left text-xs space-y-3 pt-2">
+            <p class="text-slate-500 font-medium">Ajukan permohonan koreksi jam untuk tanggal <b class="text-slate-800">${tglClean}</b> kepada Supervisor / Admin.</p>
+            
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="font-bold text-slate-700 text-xs">Jam Masuk Baru:</label>
+                <span class="text-[11px] text-slate-500">Tercatat: <b class="font-mono text-slate-700">${cleanMasuk || '-'}</b></span>
+              </div>
+              <input type="time" id="swal-koreksi-masuk" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm bg-white font-mono font-bold" value="${cleanMasuk || '07:30'}">
+              <span class="text-[10px] text-slate-400 block">Kosongkan jika tidak ingin mengubah jam masuk.</span>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="font-bold text-slate-700 text-xs">Jam Pulang Baru:</label>
+                <span class="text-[11px] text-slate-500">Tercatat: <b class="font-mono text-slate-700">${cleanPulang || '-'}</b></span>
+              </div>
+              <input type="time" id="swal-koreksi-pulang" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm bg-white font-mono font-bold" value="${cleanPulang || '16:00'}">
+              <span class="text-[10px] text-slate-400 block">Kosongkan jika tidak ingin mengubah jam pulang.</span>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 text-xs mb-1">Alasan Koreksi <span class="text-rose-500">*</span>:</label>
+              <textarea id="swal-koreksi-alasan" rows="3" placeholder="Contoh: Dinas tugas luar hingga sore hari..." class="w-full p-2.5 border border-slate-300 rounded-lg text-xs bg-white resize-none"></textarea>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Kirim Pengajuan',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#4f46e5',
+        cancelButtonColor: '#94a3b8',
+        preConfirm: () => {
+          const masukRaw = document.getElementById('swal-koreksi-masuk').value;
+          const pulangRaw = document.getElementById('swal-koreksi-pulang').value;
+          const alasan = document.getElementById('swal-koreksi-alasan').value.trim();
+          
+          const masuk = cleanTimeForInput(masukRaw);
+          const pulang = cleanTimeForInput(pulangRaw);
+          
+          if (!masuk && !pulang) {
+            Swal.showValidationMessage('Harap isi jam masuk atau jam pulang baru!');
+            return false;
+          }
+          if (!alasan) {
+            Swal.showValidationMessage('Harap tuliskan alasan pengajuan koreksi!');
+            return false;
+          }
+          return { masuk: masuk || '-', pulang: pulang || '-', alasan };
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            title: 'Mengirim...',
+            text: 'Mengirim pengajuan ke supervisor...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+          });
+
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res.success) {
+                Swal.fire('Terkirim', res.message, 'success');
+                const btnSlot = document.getElementById('btn-koreksi-slot-' + presensiRowIndex);
+                if (btnSlot) {
+                  btnSlot.innerHTML = `<span class="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-[11px] font-bold">Koreksi Diajukan</span>`;
+                }
+              } else {
+                Swal.fire('Gagal', res.message, 'error');
+              }
+            })
+            .withFailureHandler(function(err) {
+              Swal.fire('Error', err.message, 'error');
+            })
+            .ajukanKoreksi(userToken, presensiRowIndex, tglClean, result.value.masuk, result.value.pulang, result.value.alasan);
+        }
+      });
+    }
+
+    function updateCardInPlace(rowIndex, updatedData) {
+      if (!updatedData) return;
+
+      const item = currentFilteredData.find(x => x.rowIndex === rowIndex);
+      if (item) {
+        if (updatedData.waktuMasuk) item.waktuMasuk = updatedData.waktuMasuk;
+        if (updatedData.waktuPulang) item.waktuPulang = updatedData.waktuPulang;
+        if (updatedData.statusMasuk) item.status = updatedData.statusMasuk;
+        if (updatedData.durasi) item.durasi = updatedData.durasi;
+      }
+
+      const elMasuk = document.getElementById(`jam-masuk-${rowIndex}`);
+      if (elMasuk && updatedData.waktuMasuk) {
+        elMasuk.innerText = updatedData.waktuMasuk.split(' ')[1] || '-';
+      }
+
+      const elPulang = document.getElementById(`jam-pulang-${rowIndex}`);
+      if (updatedData.waktuPulang === '-') {
+        const aSlot = document.getElementById('anulir-slot-' + rowIndex);
+        if (aSlot) aSlot.innerHTML = '';
+      }
+      if (elPulang && updatedData.waktuPulang) {
+        elPulang.innerText = updatedData.waktuPulang !== '-' ? (updatedData.waktuPulang.split(' ')[1] || '-') : '-';
+      }
+
+      const elStatus = document.getElementById(`status-badge-${rowIndex}`);
+      if (elStatus && updatedData.statusMasuk) {
+        let isTerlambat = updatedData.statusMasuk === 'Terlambat' || updatedData.statusMasuk === 'Telat';
+        let isSakit = updatedData.statusMasuk === 'Sakit';
+        let isIzin = updatedData.statusMasuk === 'Izin';
+        let colorClass = 'text-emerald-700 bg-emerald-50 border-emerald-200';
+        let dotColor = 'bg-emerald-500';
+        if (isTerlambat) {
+          colorClass = 'text-rose-700 bg-rose-50 border-rose-200';
+          dotColor = 'bg-rose-500';
+        } else if (isSakit) {
+          colorClass = 'text-amber-800 bg-amber-50 border-amber-200';
+          dotColor = 'bg-amber-500';
+        } else if (isIzin) {
+          colorClass = 'text-sky-800 bg-sky-50 border-sky-200';
+          dotColor = 'bg-sky-500';
+        }
+        elStatus.className = `inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md border whitespace-nowrap shadow-2xs ${colorClass}`;
+        elStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span><span>${updatedData.statusMasuk}</span>`;
+      }
+
+      const elDurasi = document.getElementById(`durasi-${rowIndex}`);
+      const elLemburSlot = document.getElementById(`lembur-slot-${rowIndex}`);
+      if (updatedData.durasi === '-') {
+        if (elDurasi) elDurasi.innerText = '-';
+        if (elLemburSlot) elLemburSlot.innerHTML = '';
+      } else if (updatedData.durasi && updatedData.durasi !== '-') {
+        let durasiStr = updatedData.durasi;
+        let baseDur = durasiStr;
+        let lemburHtml = '';
+        
+        if (durasiStr.includes('(+Lembur')) {
+          let parts = durasiStr.split(' (+Lembur ');
+          baseDur = parts[0];
+          let rawOt = parts[1].replace(')', '');
+          if (rawOt.includes('[MENUNGGU_ACC]')) {
+            let otTime = rawOt.replace(' [MENUNGGU_ACC]', '');
+            lemburHtml = `
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs">
+                <div class="text-xs text-amber-900 font-bold flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  <span>Lembur +${otTime}</span>
+                  <span class="text-amber-700 font-medium block sm:inline">• Menunggu Persetujuan Supervisor</span>
+                </div>
+                ${isUserAdmin() ? `
+                  <div class="flex items-center gap-2">
+                    <button onclick="handleAccLembur(${rowIndex}, 'setujui', '${otTime}')" class="btn-press flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">Setujui</button>
+                    <button onclick="handleAccLembur(${rowIndex}, 'tolak', '${otTime}')" class="btn-press flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs">Tolak</button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          } else if (rawOt.includes('[LEMBUR_DITOLAK]')) {
+            lemburHtml = `
+              <div class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1 rounded-lg">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                <span>Lembur Ditolak</span>
+              </div>
+            `;
+          } else {
+            let otTime = rawOt.replace(' [DISETUJUI]', '').trim();
+            lemburHtml = `
+              <div class="inline-flex items-center gap-1.5 bg-sky-50 text-[#4f46e5] border border-sky-200 text-xs font-bold px-3 py-1 rounded-lg">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#4f46e5]"></span>
+                <span>Lembur +${otTime}</span>
+              </div>
+            `;
+          }
+        }
+        if (elDurasi) elDurasi.innerText = baseDur;
+        if (elLemburSlot) elLemburSlot.innerHTML = lemburHtml;
+      }
+    }
+
+  </script>
+</body>
+</html>
